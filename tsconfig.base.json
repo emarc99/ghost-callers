@@ -7,6 +7,10 @@
     "lib": ["ES2023"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    // Resolve workspace packages to their TypeScript source (the first entry in
+    // each package's exports map), so typecheck and editors need no build.
+    // A package's tsconfig.build.json clears this to read built dist instead.
+    "customConditions": ["@ghost-callers/source"],
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
