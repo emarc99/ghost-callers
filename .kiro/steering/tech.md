@@ -18,6 +18,21 @@ inclusion: always
 - Depend on other workspace packages with `"workspace:*"`.
 - Shared tooling (`typescript`, `vitest`, `fast-check`, `vite`, `@types/node`) is a root devDependency. Don't re-add it per package.
 
+## Workspace package exports
+
+Workspace packages expose their TypeScript source through a custom export condition so typecheck and tests work on a fresh clone with no build, while Node loads built output.
+
+- Each package's `exports` entry lists conditions in this order: `"@ghost-callers/source"` → the TypeScript source (`./src/index.ts`), then `"types"` → the `dist` `.d.ts`, then `"default"` → the `dist` `.js`. Subpath entries follow the same pattern, e.g. haunted-bank's `"./engine"` maps `"@ghost-callers/source"` → `./src/engine.ts`, `"types"` → `./dist/engine.d.ts`, `"default"` → `./dist/engine.js`.
+- `tsconfig.base.json` sets `"customConditions": ["@ghost-callers/source"]`, so `tsc` and editors resolve workspace dependencies to source with no build.
+- The root `vitest.config.ts` adds `@ghost-callers/source` ahead of Vite's default client and SSR conditions (`resolve.conditions` and `ssr.resolve.conditions`). Vitest resolves test files through the SSR runner, so the SSR entry is the one that takes effect; keep both. `apps/web`'s Vite config must add the condition the same way.
+- Node at runtime (CLI, MCP server, haunted-bank server) sets no condition and loads `dist/`. Don't pass `--conditions` to Node.
+
+### Two-tsconfig layout
+
+- `tsconfig.json`: extends `../../tsconfig.base.json`, `include: ["src"]`, `noEmit: true`, no `rootDir`/`outDir`. Used by the `typecheck` script, so it checks the tests and `src/testing/` too.
+- `tsconfig.build.json`: extends `./tsconfig.json`, `noEmit: false`, `rootDir: "src"`, `outDir: "dist"`, `exclude: ["src/**/*.test.ts", "src/testing/**"]`, `customConditions: []` (so a dependent package's build consumes this package's built `dist` declarations instead of pulling its source into the program).
+- Shared fast-check generators live in `src/testing/`, are never exported from `index.ts`, and runtime source never imports them.
+
 ## TypeScript rules (`tsconfig.base.json`)
 
 - Every package's `tsconfig.json` extends `../../tsconfig.base.json`. Target ES2023, `strict: true`.
@@ -52,5 +67,5 @@ Run from the repo root. The dev machine is Windows with PowerShell.
 | Watch mode (humans only) | `pnpm test:watch` |
 
 - `pnpm test:watch` never exits. Agents should use `pnpm test` or `pnpm vitest run <path>`.
-- `pnpm build` and `pnpm typecheck` call each package's own `build` / `typecheck` scripts (`--if-present`). Give every new package `"typecheck": "tsc --noEmit"` and, if it ships output, `"build": "tsc -p tsconfig.json"`.
-- Vitest runs from the root with default discovery (`**/*.{test,spec}.?(c|m)[jt]s?(x)`) and passes with no tests.
+- `pnpm build` and `pnpm typecheck` call each package's own `build` / `typecheck` scripts (`--if-present`). Give every new package `"typecheck": "tsc --noEmit"` and, if it ships output, `"build": "tsc -p tsconfig.build.json"`.
+- Vitest runs from the root. The root `vitest.config.ts` only adds the `@ghost-callers/source` resolve condition; it keeps default discovery (`**/*.{test,spec}.?(c|m)[jt]s?(x)`) and passes with no tests (the root `test` script passes `--passWithNoTests`).
