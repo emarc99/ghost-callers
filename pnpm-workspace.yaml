@@ -1,0 +1,24 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# Shared versions. Workspace packages depend on these with "catalog:"
+# (e.g. "hono": "catalog:") so every package resolves the same version.
+catalog:
+  # Tooling (root devDependencies)
+  typescript: ^5.9.3
+  vitest: ^5.1.2
+  fast-check: ^4.11.0
+  "@types/node": ^24.19.4
+
+  # apps/haunted-bank
+  hono: ^4.13.23
+  "@hono/node-server": ^2.1.11
+
+  # apps/web (vite is also needed at the root as vitest's peer)
+  vite: ^8.4.1
+  "@vitejs/plugin-react": ^6.3.1
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0

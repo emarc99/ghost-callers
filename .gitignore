@@ -1,0 +1,28 @@
+# ======================================================================
+#  NEVER IGNORE .kiro/
+#
+#  The .kiro/ folder (steering, specs, hooks, settings, agents) MUST be
+#  committed. Kiroween 2026 requires it in the submitted repo.
+#  Do not add ".kiro", ".kiro/" or any pattern that matches it here.
+#  The "!.kiro/" line at the bottom of this file also overrides any
+#  global gitignore that hides IDE folders. Keep it as the last line.
+# ======================================================================
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files (API keys live here; never commit them)
+.env
+.env.local
+
+# Test coverage
+coverage/
+
+GHOST_CALLERS_PLAN.md
+
+# Keep .kiro/ tracked. This must stay the last line.
+!.kiro/
+
