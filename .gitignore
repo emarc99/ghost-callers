@@ -21,8 +21,8 @@ dist/
 # Test coverage
 coverage/
 
+# Local build plan (private; never commit)
 GHOST_CALLERS_PLAN.md
 
 # Keep .kiro/ tracked. This must stay the last line.
 !.kiro/
-
