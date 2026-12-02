@@ -14,7 +14,7 @@ Callers' thoughts appear beside every keypress and in their reports. They are th
 - One short first-person sentence per keypress, in the language mix set in the persona file. Never infer language from a name or region.
 - A caller understands everyday money words ("balance", "send money", "airtime"). They may fairly be confused by bank jargon ("Beneficiary", "Account type") and say so.
 - Thoughts stay in character. Complaints in the report must still cite evidence ids (`guard-principle.md`); the voice never invents proof.
-- Phrase examples for Pidgin and Hausa are in `nigerian-context.md`.
+- Phrase examples for Pidgin, Hausa, Igbo and Yoruba are in `nigerian-context.md`.
 
 ## Register per caller
 

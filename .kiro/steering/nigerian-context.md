@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: nigerian-ussd-context
-description: Nigerian languages (Pidgin, Hausa), naira currency formatting, generic 2G/3G networks, and USSD banking terminology
+description: Nigerian languages (Pidgin, Hausa, Igbo, Yoruba), naira currency formatting, generic 2G/3G networks, and USSD banking terminology
 ---
 
 # Nigerian USSD context
@@ -40,6 +40,8 @@ Latency, drop rate and screen limit for each label live in config and are assump
 
 Use these as tone references; don't paste them verbatim into every run.
 
+Igbo and Yoruba diacritics (`ọ`, `ụ`, `ẹ`, `ṣ`, tone marks) are welcome in caller thoughts and the UI, never on the USSD wire: they trigger UCS-2, which truncates replies at about 80 characters on GSM gateways.
+
 Nigerian Pidgin:
 - "Abeg, wetin be this one?" (Please, what is this?)
 - "E too long, I no fit read am finish." (It's too long, I can't finish reading it.)
@@ -54,3 +56,19 @@ Hausa (have a native speaker review these before they appear in the demo or vide
 - "Bari in sake gwadawa." (Let me try again.)
 - "An cire min kudi sau biyu!" (They deducted my money twice!)
 - "To, na gode." (Okay, thank you.)
+
+Igbo (have a native speaker review these before they appear in the demo or video):
+- "Biko, gịnị bụ nke a?" (Please, what is this?)
+- "Ọ dị ogologo nke ukwuu, agaghị m agụcha ya." (It's too long, I can't finish reading it.)
+- "Netwọk akwụsịla ọzọ." (The network cut off again.)
+- "Ebee ka a ga-esi laghachi azụ?" (Where is the option to go back?)
+- "Ha wepụrụ ego m ugboro abụọ!" (They deducted my money twice!)
+- "Ọ dị mma, daalụ." (Okay, thank you.)
+
+Yoruba (have a native speaker review these before they appear in the demo or video):
+- "Ẹ jọ̀ọ́, kí ni èyí?" (Please, what is this?)
+- "Ó gùn jù, mi ò lè kà á tán." (It's too long, I can't finish reading it.)
+- "Nẹ́tíwọ́ọ̀kì ti lọ lẹ́ẹ̀kan sí i." (The network dropped again.)
+- "Níbo ni mo ti lè padà sẹ́yìn?" (Where can I go back?)
+- "Wọ́n ti yọ owó mi lẹ́ẹ̀mejì!" (They deducted my money twice!)
+- "Ó dára, ẹ ṣé." (Okay, thank you.)
