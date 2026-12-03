@@ -1,0 +1,30 @@
+{
+  "name": "@ghost-callers/haunted-bank",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@ghost-callers/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./engine": {
+      "@ghost-callers/source": "./src/engine.ts",
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server/main.js",
+    "pbt:matrix": "vitest run --root ../.. --mode pbt-matrix apps/haunted-bank/src/matrix.test.ts"
+  },
+  "dependencies": {
+    "@ghost-callers/protocol": "workspace:*",
+    "hono": "catalog:",
+    "@hono/node-server": "catalog:"
+  }
+}
