@@ -760,7 +760,7 @@ All three share one goal (`send-5000`, with the same `facts` and `successText`) 
   "goal": {
     "id": "send-5000",
     "instruction": "Check your balance first to be sure you have enough, then send ₦5,000 to ADA OKAFOR, account 0000000001.",
-    "facts": { "recipientAccount": "0000000001", "amount": "5000", "pin": "1234" },
+    "facts": { "recipientAccount": "0000000001", "recipientName": "ADA OKAFOR", "amount": "5000", "pin": "1234" },
     "successText": "Sent NGN 5,000"
   }
 }
