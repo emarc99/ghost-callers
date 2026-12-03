@@ -24,5 +24,8 @@ coverage/
 # Local build plan (private; never commit)
 GHOST_CALLERS_PLAN.md
 
+# Saved MCP runs (local only)
+temp/
+
 # Keep .kiro/ tracked. This must stay the last line.
 !.kiro/
