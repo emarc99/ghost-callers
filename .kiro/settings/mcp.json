@@ -2,8 +2,14 @@
   "mcpServers": {
     "ghost_callers": {
       "command": "node",
-      "args": ["apps/mcp-server/dist/index.js"],
-      "autoApprove": ["list_callers", "get_report"]
+      "args": [
+        "apps/mcp-server/dist/index.js"
+      ],
+      "autoApprove": [
+        "list_callers",
+        "get_report"
+      ],
+      "disabled": false
     }
   }
 }
