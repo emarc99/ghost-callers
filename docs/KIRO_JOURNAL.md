@@ -41,6 +41,32 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - 91 tasks was heavier than a hackathon needs: one sub-agent per property test meant many small runs, and some sub-agents could not read `tsc` output separately from Vitest. Specs 2 to 7 will be scoped tighter, about 8 to 10 top-level tasks each.
 
 ---
+
+## Day 2: 2026-12-03
+
+### Feature Used
+
+- Requirements-first feature spec `haunted-bank` (`requirements.md`, `design.md`, `tasks.md`) for `apps/haunted-bank`, scoped to 9 top-level tasks.
+- Dual-mode fast-check property tests: each property runs against fixed mode (must hold) and broken mode (must find a counterexample), with seed 919 and 100 runs each.
+- A Vitest `--mode pbt-matrix` writer that generates `results/pbt-broken-mode.json`, plus a drift test that re-runs the matrix in default mode and compares it with the committed file.
+
+### What Worked
+
+- 103 new tests, 727 in the repo (624 from `ussd-protocol` plus 103). `typecheck`, `build` and `test` all exit 0.
+- The `@ghost-callers/haunted-bank/engine` subpath is pure and browser-safe. `src/engine/purity.test.ts` checks that engine imports are relative or `@ghost-callers/protocol` only, with no `process`, `setTimeout` or `Date.now`.
+- The drift-checked `results/pbt-broken-mode.json` shows the property suite catches 6 of the 8 planted bugs: `over_length`, `no_way_back`, `slow_reply`, `unclear_confirmation`, `pin_exposed` and `double_charge`. It leaves `deep_menu` and `input_kills_session` for the AI callers to find.
+
+### What Surprised Me
+
+- A naive "no PIN substring on any screen" property would have failed on fixed mode. fast-check generated PINs such as `0000` and `0001`, which match the synthetic account numbers printed on legitimate screens. I split it into Property 6a (PIN non-interference: changing the PIN changes no reply) and Property 6b (a literal PIN check that filters out PINs matching other numbers on screen). On broken mode the failure shrinks to `0000` against `0001`.
+- I hand-built `formatNaira` instead of using `Intl.NumberFormat`. Locale formatting can emit non-breaking spaces, which are not GSM-7 and would silently push a reply into UCS-2 and shrink its screen limit.
+
+### Spec vs Prompting Notes
+
+- Scoping `haunted-bank` to 9 top-level tasks kept the quality the same as `ussd-protocol` and cut execution time in half.
+- One sub-agent attempt failed to connect and another timed out after writing nothing. I re-dispatched both and they completed.
+
+---
 <!--
 Template for later days (copy above the line):
 
