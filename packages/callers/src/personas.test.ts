@@ -52,7 +52,7 @@ describe("shipped personas", () => {
     const sharedGoal = {
       id: "send-5000",
       instruction: "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
-      facts: { recipientAccount: "0000000001", amount: "5000", pin: "1234" },
+      facts: { recipientAccount: "0000000001", recipientName: "ADA OKAFOR", amount: "5000", pin: "1234" },
       successText: "Sent NGN 5,000",
     };
     const table = [
