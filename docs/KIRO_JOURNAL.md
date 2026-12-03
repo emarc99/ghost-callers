@@ -65,6 +65,7 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 
 - Scoping `haunted-bank` to 9 top-level tasks kept the quality the same as `ussd-protocol` and cut execution time in half.
 - One sub-agent attempt failed to connect and another timed out after writing nothing. I re-dispatched both and they completed.
+- `simulated-phone` (`packages/phone`), capped at 7 top-level tasks, finished in about 30 minutes with 69 tests and 9 fast-check properties passing. The design review settled three things before any code was written. It caught `elapsedSessionMs` not advancing on the dropped and failed branches. It ranked the network profiles `2G-Rural` > `2G-Weak` > `3G-Urban` to match `nigerian-context.md`. It also moved simulated drops to the return path, after `gateway.send`, so the bank still applies a debit the caller never sees confirmed and a redial can double-charge without special-casing.
 
 ---
 <!--
