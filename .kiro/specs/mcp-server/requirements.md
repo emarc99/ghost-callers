@@ -33,7 +33,7 @@ Out of scope: progress notifications, MCP resources and prompts, HTTP transports
 - **Entry_File**: `apps/mcp-server/src/index.ts`, built to `apps/mcp-server/dist/index.js`.
 - **Tool_Handlers**: the functions that implement `list_callers`, `haunt` and `get_report`, each taking its validated input and a Server_Deps object.
 - **Server_Deps**: the injected dependencies of the Tool_Handlers: the Env_Object, `fetch`, a clock, the Persona_Loader, a file writer, a file reader and the Report_Store.
-- **Env_Object**: the record of environment variable names to values that the MCP_Server reads: the process environment plus the variables of a `.env` file in the working directory for every name the process environment doesn't set.
+- **Env_Object**: the record of environment variable names to values that the MCP_Server reads: the process environment plus the variables of the repo-root `.env` file for every name the process environment doesn't set.
 - **Report_Store**: the in-memory holder of the Latest_Report, one per MCP_Server process.
 - **Latest_Report**: the Run_Report of the most recent `haunt` call that built one.
 - **Runs_File**: `temp/runs/latest.json`, resolved against the MCP_Server's working directory.
