@@ -54,6 +54,8 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - fast-check properties over generated runs, plus `renderToStaticMarkup` tests for the report cards, so no DOM library is needed.
 - A Vitest `--mode web-fixtures` writer for the two committed replay fixtures (broken and fixed).
 - Task 9 as a checkpoint: repo-wide checks (9.1), a bundle acceptance check with PowerShell `Get-ChildItem` and `Select-String` on `apps/web/dist/` (9.2), then this entry (9.3).
+- The `eval` harness, built by direct prompting with no spec: `eval/run_eval.mjs` (live runner on an in-process Haunted Bank, with LLM retry and pacing and `--skip-existing`), `eval/seeds.mjs` (deterministic seed probe), `eval/score.mjs` (offline scorer) and 3 offline test suites. `eval/` is a small pnpm workspace package, because the repo root cannot resolve `@ghost-callers/*`.
+- First live eval: 3 callers × 2 modes × 2 seeds = 12 runs, committed as raw JSON in `eval/runs/` with `eval/summary.json`.
 
 ### What Worked
 
@@ -65,6 +67,16 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - The root `vitest.config.ts` did not need the `oxc: { jsx: { runtime: "automatic" } }` entry that task 7.3 allowed for. The `.tsx` tests were transformed as they were, so the config has no `oxc` entry.
 - The bundle acceptance check (9.2) found the hashed VT323 and `OFL.txt` files in `dist/assets/`. It also checked the CSP meta tag, and searched `dist/` for `hono`, `@hono`, quoted `node:` import specifiers, `data:font` and the two Google font hosts.
 - Sub-agent design notes: `AudioContextLike` is a small structural interface instead of the DOM audio types, so the tests need no DOM. The Phone mounts its physical-key listener only while the Dial tab is active.
+- `pnpm eval:score` re-measures and re-judges every committed run with no LLM and no network. **12/12 runs reproduced their committed verdicts**, and a fresh re-score is byte-identical to `eval/summary.json`.
+
+  | | Model alone (raw complaints) | With Guard (proven hauntings) |
+  |---|---|---|
+  | Planted bugs found on broken (of 8) | 7 | 7 |
+  | False alarms on fixed (6 runs) | 7 | 0 |
+  | Whispers demoted | n/a | 10 (7 on fixed, 3 on broken) |
+
+- The 7 proved kinds are `over_length`, `deep_menu`, `no_way_back`, `slow_reply`, `unclear_confirmation`, `pin_exposed` and `double_charge`. Musa on seed 18: the line drops on his PIN request (step 7), the bank has already debited `D1`, his redial opens a new session and debits `D2`, and the scorer proves `double_charge` from the test ledger (`E8`: 2 debits of NGN 5,000 in one visit).
+- `apps/web` bundles all 12 runs (12 run chunks), and its own loader accepts every file and skips `summary.json`. The Exorcism Diff banner reads 26 proven hauntings, 1 double debit and 5/6 transfers on broken, against 0, 0 and 6/6 on fixed. Repo-wide `pnpm test`: 66 files, 1429 passed, 2 skipped. Breaking the runner in 12 specific ways made the suite fail every time.
 
 ### What Surprised Me
 
@@ -73,6 +85,11 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - `brick-phone-ui`: the fixture generator uses seed 4, not 2. With seed 2 the broken run drops at the PIN step: the balance check shifts the network draws. Seeds that give no drop in both the broken and the fixed run start at 4, 9, 10, 11, 15. I kept seed 4, the first of them.
 - The first bundle grep for `node:` matched React DOM's selection code, which contains the object literal `{node:n,offset:...}`. That is not a Node import. Task 9.2 now matches only quoted `node:` import specifiers, and does not loosen the other patterns.
 - The source maps carry workspace comments, for example `honoured` in `packages/protocol/src/timing.ts`. Matching `hono` as a whole word keeps that out of the results.
+- The 8th planted bug, `input_kills_session`, cannot be found by these callers: it is in no persona's lens, so 7/8 is the ceiling until a persona such as Tolu covers it.
+- Guard rules 2, 3 and 4 never fired on the real model. All 10 demoted whispers are rule 1: complaints with no citation and a vague kind such as `accessibility`, `speed` or `general`. The offline stub exercises rules 2 to 4, but the real model did not make one wrong citation.
+- Model alone claimed the same 7 kinds the guard proved. On this data the guard's gain is the false-alarm column (7 to 0), not bugs found.
+- No run passed 115.2 s of the 180 s session limit (Mama Ngozi on seed 4), so `session_timeout` was never measured.
+- Musa's tombstone reads "found no way back", not "was charged twice". The epitaph uses the kind of the first haunting, and here that was `no_way_back`.
 
 ### Spec vs Prompting Notes
 
@@ -86,6 +103,10 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - `brick-phone-ui`: writing the design first, with the frame, timeline and masking algorithms written out, gave the sub-agents one fixed target. The only change task 9 needed was the narrower `node:` pattern.
 - Not verified, because no agent here drives a browser: real timer behaviour (the 11 s PIN delay and the 180 s session expiry), live sound, physical keys, the LCD fade and the layout.
 - The manual pass in `pnpm --filter @ghost-callers/web dev` is for a human, because the dev server never exits. It covers the banner before Play, both tabs, sound only after the first click, mute, large-text paging if a large-text run exists, reduced motion removing the fade, rise and heartbeat animations, and only the two colours inside the LCD. It has not been done yet.
+- `eval` seed selection needed code reading, not a guess. Musa's PIN request is 7, not 9 (9 is Mama Ngozi's, who checks her balance first), and a reply dropped on the PIN request is still debited, because the bank answers before the phone applies the drop. The probe replays the phone's PRNG and matches the real session code on 3 personas × 60 seeds × 30 requests.
+- `--skip-existing` has to treat an `llm_error` file as invalid: an API burst writes exactly those files, so skipping them would defeat the flag.
+- Mutation-testing the retry and skip code went wrong once. A batch that printed nothing left a mutation in `run_eval.mjs` (the `continue` after a skip was missing). I found it because tests failed with no matching cause, restored the file and redid every check from a copy I had read. A flaky overlap test then exposed a real flaw: pacing start times reserved up front could fire together after a stalled timer. Overlapping calls now queue.
+- Not verified: whether retries fired during the live run, because the run files do not record them. They show no decision failures, 7 repairs on decision replies and 12 on report replies.
 
 ---
 
