@@ -48,6 +48,31 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/cli:
+    dependencies:
+      '@ghost-callers/callers':
+        specifier: workspace:*
+        version: link:../../packages/callers
+      '@ghost-callers/evidence':
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      '@ghost-callers/guard':
+        specifier: workspace:*
+        version: link:../../packages/guard
+      '@ghost-callers/phone':
+        specifier: workspace:*
+        version: link:../../packages/phone
+      '@ghost-callers/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@ghost-callers/report':
+        specifier: workspace:*
+        version: link:../../packages/report
+    devDependencies:
+      '@ghost-callers/haunted-bank':
+        specifier: workspace:*
+        version: link:../haunted-bank
+
   apps/haunted-bank:
     dependencies:
       '@ghost-callers/protocol':
@@ -69,6 +94,24 @@ importers:
         specifier: workspace:*
         version: link:../protocol
 
+  packages/evidence:
+    dependencies:
+      '@ghost-callers/callers':
+        specifier: workspace:*
+        version: link:../callers
+      '@ghost-callers/phone':
+        specifier: workspace:*
+        version: link:../phone
+      '@ghost-callers/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
+  packages/guard:
+    dependencies:
+      '@ghost-callers/evidence':
+        specifier: workspace:*
+        version: link:../evidence
+
   packages/phone:
     dependencies:
       '@ghost-callers/protocol':
@@ -76,6 +119,24 @@ importers:
         version: link:../protocol
 
   packages/protocol: {}
+
+  packages/report:
+    dependencies:
+      '@ghost-callers/callers':
+        specifier: workspace:*
+        version: link:../callers
+      '@ghost-callers/evidence':
+        specifier: workspace:*
+        version: link:../evidence
+      '@ghost-callers/guard':
+        specifier: workspace:*
+        version: link:../guard
+      '@ghost-callers/phone':
+        specifier: workspace:*
+        version: link:../phone
+      '@ghost-callers/protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
 packages:
 

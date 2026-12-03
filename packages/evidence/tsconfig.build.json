@@ -1,0 +1,13 @@
+{
+  // Used by `pnpm build`: emits only the non-test source files into dist/.
+  // customConditions is cleared so a build reads the built dist declarations
+  // of workspace dependencies instead of their TypeScript source.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "customConditions": []
+  },
+  "exclude": ["src/**/*.test.ts", "src/testing/**"]
+}
