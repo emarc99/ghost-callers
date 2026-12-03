@@ -49,17 +49,30 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - Requirements-first feature spec `haunted-bank` (`requirements.md`, `design.md`, `tasks.md`) for `apps/haunted-bank`, scoped to 9 top-level tasks.
 - Dual-mode fast-check property tests: each property runs against fixed mode (must hold) and broken mode (must find a counterexample), with seed 919 and 100 runs each.
 - A Vitest `--mode pbt-matrix` writer that generates `results/pbt-broken-mode.json`, plus a drift test that re-runs the matrix in default mode and compares it with the committed file.
+- Design-First feature spec `brick-phone-ui` (`design.md` → `requirements.md` → `tasks.md`) for `apps/web`, with 9 top-level tasks. This is the first browser app and the first `.tsx` in the repo.
+- Task execution with `spec-task-execution` sub-agents, in dependency waves.
+- fast-check properties over generated runs, plus `renderToStaticMarkup` tests for the report cards, so no DOM library is needed.
+- A Vitest `--mode web-fixtures` writer for the two committed replay fixtures (broken and fixed).
+- Task 9 as a checkpoint: repo-wide checks (9.1), a bundle acceptance check with PowerShell `Get-ChildItem` and `Select-String` on `apps/web/dist/` (9.2), then this entry (9.3).
 
 ### What Worked
 
 - 103 new tests, 727 in the repo (624 from `ussd-protocol` plus 103). `typecheck`, `build` and `test` all exit 0.
 - The `@ghost-callers/haunted-bank/engine` subpath is pure and browser-safe. `src/engine/purity.test.ts` checks that engine imports are relative or `@ghost-callers/protocol` only, with no `process`, `setTimeout` or `Date.now`.
 - The drift-checked `results/pbt-broken-mode.json` shows the property suite catches 6 of the 8 planted bugs: `over_length`, `no_way_back`, `slow_reply`, `unclear_confirmation`, `pin_exposed` and `double_charge`. It leaves `deep_menu` and `input_kills_session` for the AI callers to find.
+- `brick-phone-ui` web tests: 12 files, 213 passed, 1 skipped. The skipped test is the fixture writer, which runs only in `--mode web-fixtures`.
+- Repo-wide `pnpm test`: 63 files, 1297 passed, 2 skipped. `pnpm typecheck` and `pnpm build` were part of 9.1 as well.
+- The root `vitest.config.ts` did not need the `oxc: { jsx: { runtime: "automatic" } }` entry that task 7.3 allowed for. The `.tsx` tests were transformed as they were, so the config has no `oxc` entry.
+- The bundle acceptance check (9.2) found the hashed VT323 and `OFL.txt` files in `dist/assets/`. It also checked the CSP meta tag, and searched `dist/` for `hono`, `@hono`, quoted `node:` import specifiers, `data:font` and the two Google font hosts.
+- Sub-agent design notes: `AudioContextLike` is a small structural interface instead of the DOM audio types, so the tests need no DOM. The Phone mounts its physical-key listener only while the Dial tab is active.
 
 ### What Surprised Me
 
 - A naive "no PIN substring on any screen" property would have failed on fixed mode. fast-check generated PINs such as `0000` and `0001`, which match the synthetic account numbers printed on legitimate screens. I split it into Property 6a (PIN non-interference: changing the PIN changes no reply) and Property 6b (a literal PIN check that filters out PINs matching other numbers on screen). On broken mode the failure shrinks to `0000` against `0001`.
 - I hand-built `formatNaira` instead of using `Intl.NumberFormat`. Locale formatting can emit non-breaking spaces, which are not GSM-7 and would silently push a reply into UCS-2 and shrink its screen limit.
+- `brick-phone-ui`: the fixture generator uses seed 4, not 2. With seed 2 the broken run drops at the PIN step: the balance check shifts the network draws. Seeds that give no drop in both the broken and the fixed run start at 4, 9, 10, 11, 15. I kept seed 4, the first of them.
+- The first bundle grep for `node:` matched React DOM's selection code, which contains the object literal `{node:n,offset:...}`. That is not a Node import. Task 9.2 now matches only quoted `node:` import specifiers, and does not loosen the other patterns.
+- The source maps carry workspace comments, for example `honoured` in `packages/protocol/src/timing.ts`. Matching `hono` as a whole word keeps that out of the results.
 
 ### Spec vs Prompting Notes
 
@@ -70,8 +83,12 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - Requirements-first feature spec `evidence-and-guard` built 4 packages (`evidence`, `guard`, `report`, `cli`) in 9 top-level tasks, leaving 1,050 tests green repo-wide. The Guard Soundness iff property passed 300 runs on the first try with nothing loosened. A test caught a real security bug: `screenLabel` cut labels to 40 characters before masking the PIN, so the cut landed inside `1234` and a summary read `...with PIN 12`. It now masks, cuts, then masks again. The design caught three problems before code: the service-agnostic menu-depth stack (resets on the main menu, ignores hint re-prompts, pops on `0`/`00`) stops Mama Ngozi's balance check from falsely tripping `deep_menu` on the fixed bank; diffing the ledger before and after the visit keeps stale debits out of `double_charge`; and the 30 s gateway timeout lets an 11 s reply measure as `slow_reply` instead of timing out.
 - Requirements-first feature spec `mcp-server` (`apps/mcp-server`) built a stdio MCP server with `@modelcontextprotocol/sdk@1.32.2` and `zod@4.6.7` in 5 top-level tasks, adding 26 tests for 1,076 repo-wide. Kiro blocked the agent from writing `.kiro/settings/mcp.json` directly, so registering the server needed a human step: I created the file myself. The file holds no secrets. The server reads the repo-root `.env`, resolved from `import.meta.url`, so the LLM key never appears in the MCP config.
 - Windows PowerShell 5.1 writes UTF-8 with a BOM, which broke `.kiro/hooks/*.json`. Stripping the BOM made all 6 v1 hooks appear live, and `quick-haunt-on-stop` fired right at turn end. First live `#MCP ghost_callers` haunt (Mama Ngozi, seed 2, broken vs fixed): broken produced 3 proven hauntings (`E1 over_length`, `E2 no_way_back`, `E3 goal_not_completed`) plus a tombstone. Fixed produced 0 hauntings (`LINE EXORCISED · 0 HAUNTINGS`) and caught a real LLM false alarm (*"The process get too many steps..."*, no measurement) by demoting it to a Whisper. Kiro also triggered `haunt_busy` by calling two haunts in parallel. I opened the genuine bugfix spec `caller-branch-loop` after Mama Ngozi looped `1 → 0 → 2 → 0 → 3 → 0` between Select bank and Select branch.
+- `brick-phone-ui`: writing the design first, with the frame, timeline and masking algorithms written out, gave the sub-agents one fixed target. The only change task 9 needed was the narrower `node:` pattern.
+- Not verified, because no agent here drives a browser: real timer behaviour (the 11 s PIN delay and the 180 s session expiry), live sound, physical keys, the LCD fade and the layout.
+- The manual pass in `pnpm --filter @ghost-callers/web dev` is for a human, because the dev server never exits. It covers the banner before Play, both tabs, sound only after the first click, mute, large-text paging if a large-text run exists, reduced motion removing the fade, rise and heartbeat animations, and only the two colours inside the LCD. It has not been done yet.
 
 ---
+
 <!--
 Template for later days (copy above the line):
 
