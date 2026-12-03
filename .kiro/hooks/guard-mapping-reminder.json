@@ -1,10 +1,8 @@
-﻿{
+{
   "version": "v1",
   "hooks": [
     {
       "name": "guard-mapping-reminder",
-      "description": "Remind agent to update guard mapping and Guard Soundness PBT when evidence kinds change",
-      "enabled": true,
       "trigger": "PostFileSave",
       "matcher": "packages[/\\\\]evidence[/\\\\]src[/\\\\]kinds\\.ts$",
       "action": {

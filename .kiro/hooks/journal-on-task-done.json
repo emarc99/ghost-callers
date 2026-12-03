@@ -1,10 +1,8 @@
-﻿{
+{
   "version": "v1",
   "hooks": [
     {
       "name": "journal-on-task-done",
-      "description": "Log completed spec tasks to docs/TASK_LOG.md",
-      "enabled": true,
       "trigger": "PostTaskExec",
       "action": {
         "type": "command",

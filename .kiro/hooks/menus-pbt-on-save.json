@@ -1,10 +1,8 @@
-﻿{
+{
   "version": "v1",
   "hooks": [
     {
       "name": "menus-pbt-on-save",
-      "description": "Run Haunted Bank property-based tests whenever bank TypeScript files are saved",
-      "enabled": true,
       "trigger": "PostFileSave",
       "matcher": "apps[/\\\\]haunted-bank[/\\\\].*\\.ts$",
       "action": {
