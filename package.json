@@ -14,7 +14,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "test:smoke": "vitest run packages/guard packages/evidence/src/kinds.test.ts"
+    "test:smoke": "vitest run packages/guard packages/evidence/src/kinds.test.ts",
+    "eval:run": "node eval/run_eval.mjs",
+    "eval:score": "node eval/score.mjs"
   },
   "devDependencies": {
     "@types/node": "catalog:",

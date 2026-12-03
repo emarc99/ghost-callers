@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "eval"
 
 # Shared versions. Workspace packages depend on these with "catalog:"
 # (e.g. "hono": "catalog:") so every package resolves the same version.

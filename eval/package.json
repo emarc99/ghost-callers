@@ -1,0 +1,17 @@
+{
+  "name": "@ghost-callers/eval",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@ghost-callers/callers": "workspace:*",
+    "@ghost-callers/evidence": "workspace:*",
+    "@ghost-callers/guard": "workspace:*",
+    "@ghost-callers/haunted-bank": "workspace:*",
+    "@ghost-callers/phone": "workspace:*",
+    "@ghost-callers/protocol": "workspace:*",
+    "@ghost-callers/report": "workspace:*",
+    "@hono/node-server": "catalog:"
+  }
+}
