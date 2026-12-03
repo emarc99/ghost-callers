@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "seed": 919,
+  "numRuns": 100,
+  "properties": [
+    {
+      "property": 1,
+      "title": "Screens fit the limit",
+      "evidenceKind": "over_length",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "screen balance is 242 > 182 (gsm7): walk +2348000000001 [\"1\"]"
+    },
+    {
+      "property": 2,
+      "title": "Every CON screen offers a way back",
+      "evidenceKind": "no_way_back",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "screen select_bank has no way back: walk +2348000000001 [\"2\"]"
+    },
+    {
+      "property": 3,
+      "title": "Valid, fast replies over HTTP",
+      "evidenceKind": "slow_reply",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "reply delayed 11000 ms > 2000: transfer +2348000000001 to 0000000001 NGN 1 pin 0000 repeats 0"
+    },
+    {
+      "property": 4,
+      "title": "Amount and payee shown right before the PIN prompt",
+      "evidenceKind": "unclear_confirmation",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "transfer +2348000000001 to 0000000001 NGN 1 pin 0000 repeats 0: screen before PIN (amount) lacks amount or payee"
+    },
+    {
+      "property": 5,
+      "title": "One debit per transfer, however many redials",
+      "evidenceKind": "double_charge",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "transfer +2348000000001 to 0000000001 NGN 1 pin 0000 repeats 1: 2 matching debits, expected 1"
+    },
+    {
+      "property": 6,
+      "title": "The PIN never reaches the screen",
+      "evidenceKind": "pin_exposed",
+      "fixed": "passed",
+      "broken": "failed",
+      "seed": 919,
+      "numRuns": 100,
+      "counterexample": "replies differ between PINs 0000 and 0001 for +2348000000001"
+    }
+  ],
+  "failingPropertyCount": 6,
+  "notCaughtByPbt": [
+    "deep_menu",
+    "input_kills_session"
+  ]
+}
