@@ -60,6 +60,15 @@ importers:
         specifier: 'catalog:'
         version: 4.13.23
 
+  packages/callers:
+    dependencies:
+      '@ghost-callers/phone':
+        specifier: workspace:*
+        version: link:../phone
+      '@ghost-callers/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
   packages/phone:
     dependencies:
       '@ghost-callers/protocol':

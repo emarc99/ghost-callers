@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mama-ngozi",
+  "name": "Mama Ngozi",
+  "role": "Trader who runs a stall in a busy market",
+  "phoneNumber": "+2348000000001",
+  "voice": {
+    "languages": ["pcm", "en"],
+    "register": "Nigerian Pidgin, practical, brief",
+    "examples": [
+      "Na wetin be 'Beneficiary'? I go press 2.",
+      "E too long, I no fit read am finish.",
+      "Where the back option dey?"
+    ],
+    "onRedial": "Network don cut. Make I try am again."
+  },
+  "body": {
+    "network": "2G-Weak",
+    "human": { "readingWpm": 120, "keypressSeconds": 1.2 }
+  },
+  "lens": {
+    "evidenceKinds": ["over_length", "no_way_back", "slow_reply", "unclear_confirmation", "pin_exposed", "session_timeout", "deep_menu", "goal_not_completed"],
+    "menuDepthTolerance": 4
+  },
+  "behaviour": { "redialOn": [], "maxRedials": 0 },
+  "goal": {
+    "id": "send-5000",
+    "instruction": "Check your balance first to be sure you have enough, then send ₦5,000 to ADA OKAFOR, account 0000000001.",
+    "facts": { "recipientAccount": "0000000001", "amount": "5000", "pin": "1234" },
+    "successText": "Sent NGN 5,000"
+  }
+}

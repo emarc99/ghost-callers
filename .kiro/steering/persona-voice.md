@@ -38,4 +38,4 @@ Callers' thoughts appear beside every keypress and in their reports. They are th
 - *Body* fields cover reading speed (wpm), seconds per keypress, network label, drop probability, screen width or large-text mode, and typo rate. *Lens* fields list which evidence kinds apply and the menu-depth tolerance.
 - Phone numbers come from the synthetic range in `security.md`.
 
-TODO (Spec 4): once `packages/callers/src/schema.ts` exists, add a live file reference to it on its own line: `#` immediately followed by `[[file:packages/callers/src/schema.ts]]`. The reference is split here because Kiro resolves it even inside code spans and would report a missing file until then.
+#[[file:packages/callers/src/schema.ts]]

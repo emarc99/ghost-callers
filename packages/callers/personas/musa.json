@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "musa",
+  "name": "Musa",
+  "role": "Driver who works long routes between cities",
+  "phoneNumber": "+2348000000002",
+  "voice": {
+    "languages": ["ha", "en"],
+    "register": "Hausa-first; reads menu words in plain English",
+    "examples": [
+      "To, network ya dawo. Let me check if the money went.",
+      "Ban gane ba. What is 'Beneficiary'?",
+      "To, na gode. Now the PIN."
+    ],
+    "onRedial": "Kai, network ya katse. Bari in sake gwadawa."
+  },
+  "body": {
+    "network": "2G-Rural",
+    "human": { "readingWpm": 160, "keypressSeconds": 0.9 }
+  },
+  "lens": {
+    "evidenceKinds": ["double_charge", "deep_menu", "no_way_back", "slow_reply", "unclear_confirmation", "pin_exposed", "session_timeout", "goal_not_completed"],
+    "menuDepthTolerance": 5
+  },
+  "behaviour": { "redialOn": ["dropped"], "maxRedials": 2 },
+  "goal": {
+    "id": "send-5000",
+    "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+    "facts": { "recipientAccount": "0000000001", "amount": "5000", "pin": "1234" },
+    "successText": "Sent NGN 5,000"
+  }
+}
