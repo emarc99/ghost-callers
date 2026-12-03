@@ -1,0 +1,755 @@
+/*
+ * Palette. Inside the LCD only --lcd-bg and --lcd-ink are used.
+ * No @import of a package and no url() to another origin: the VT323 font
+ * arrives through @fontsource/vt323/400.css, imported once in main.tsx.
+ */
+:root {
+  --lcd-bg: #9bbc0f;
+  --lcd-ink: #0f380f;
+
+  --page-bg: #f2f0ea;
+  --page-ink: #1d1d1b;
+  --chassis-bg: #3b3f3a;
+  --chassis-edge: #262925;
+  --key-bg: #d8d6cf;
+  --key-ink: #1d1d1b;
+  --key-lit: #f2d16b;
+  --link: #0b4f9c;
+
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+
+  --fade-ms: 1200ms;
+  --rise-ms: 900ms;
+  --beat-ms: 1000ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font-family: var(--font-system);
+  line-height: 1.45;
+}
+
+.app {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--chassis-edge);
+}
+
+.tabs__tab {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--chassis-edge);
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--key-bg);
+  color: var(--key-ink);
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected="true"] {
+  background: var(--chassis-bg);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tabs__tab:focus-visible,
+.footer a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.panel {
+  padding: 1rem 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* Plain rounded chassis: no logo, no brand text */
+.chassis {
+  width: 17rem;
+  padding: 1.25rem 1rem 1.5rem;
+  border: 3px solid var(--chassis-edge);
+  border-radius: 2rem;
+  background: var(--chassis-bg);
+}
+
+/* LCD: the only place VT323 is used, and only the two LCD colours */
+.lcd {
+  font-family: "VT323", monospace;
+  position: relative;
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  border: 3px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.lcd__ink {
+  color: var(--lcd-ink);
+  clip-path: inset(0 0 0 0);
+}
+
+.lcd__bar,
+.lcd__drain {
+  background: var(--lcd-ink);
+}
+
+/* Death: stepped clip of the ink layer, so only the two colours ever show */
+.lcd--dead .lcd__ink {
+  animation: lcd-fade var(--fade-ms) steps(8, end) forwards;
+}
+
+@keyframes lcd-fade {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Session Pulse heartbeat: stepped scale, no opacity */
+.pulse--beating .pulse__glyph {
+  animation: heartbeat var(--beat-ms) steps(2, end) infinite;
+}
+
+@keyframes heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Tombstone rises in */
+.tombstone--rise {
+  animation: tombstone-rise var(--rise-ms) ease-out both;
+}
+
+@keyframes tombstone-rise {
+  from {
+    transform: translateY(2rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Exorcism Diff banner, notices and the PBT matrix: page chrome, outside the LCD */
+.banner {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+}
+
+.banner__line,
+.banner__source,
+.notice {
+  margin: 0.15rem 0;
+}
+
+.banner__line {
+  font-weight: 600;
+}
+
+.banner__source {
+  font-size: 0.875rem;
+}
+
+.banner__skipped {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.banner__skipped ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.matrix {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+}
+
+.matrix > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.matrix__table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.matrix__table th,
+.matrix__table td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--chassis-edge);
+  text-align: left;
+  vertical-align: top;
+}
+
+.matrix__cell--caught {
+  font-weight: 600;
+}
+
+.matrix__cell--unknown {
+  font-style: italic;
+}
+
+.matrix__footer {
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Footer */
+.footer {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--chassis-edge);
+  font-size: 0.875rem;
+}
+
+.footer a {
+  color: var(--link);
+}
+
+/* Reduced motion: show the end states without animation */
+@media (prefers-reduced-motion: reduce) {
+  .lcd--dead .lcd__ink {
+    animation: none;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .pulse--beating .pulse__glyph {
+    animation: none;
+    transform: none;
+  }
+
+  .tombstone--rise {
+    animation: none;
+    transform: none;
+  }
+
+  .lcd__drain {
+    transition: none;
+  }
+}
+
+/* Mute toggle */
+.app__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mute-toggle {
+  font: inherit;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+  cursor: pointer;
+}
+
+.mute-toggle[aria-pressed="true"] {
+  background: var(--chassis-bg);
+  color: #ffffff;
+}
+
+.mute-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.mute-toggle:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Phone: chassis layout, LCD contents, keypad */
+.chassis {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lcd {
+  --lcd-width: 13rem;
+  --lcd-leading: 1.1;
+}
+
+.lcd__ink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lcd__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 1.1rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.lcd__signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1rem;
+}
+
+.lcd__bar {
+  display: inline-block;
+  width: 5px;
+  border: 1px solid var(--lcd-ink);
+}
+
+.lcd__bar--off {
+  background: var(--lcd-bg);
+}
+
+/* Font size follows the characters per line, so one line is exactly --lcd-chars wide */
+.lcd__text {
+  position: relative;
+  width: var(--lcd-width);
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--lcd-width) / (var(--lcd-chars) * var(--lcd-aspect)));
+  line-height: var(--lcd-leading);
+  height: calc(var(--lcd-lines) * var(--lcd-leading) * 1em);
+  white-space: pre;
+}
+
+.lcd__line {
+  min-height: calc(var(--lcd-leading) * 1em);
+  white-space: pre;
+}
+
+.lcd__stamp {
+  position: absolute;
+  top: 25%;
+  left: 0;
+  right: 0;
+  padding: 0.25rem;
+  border: 3px double var(--lcd-ink);
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  font-size: 0.85em;
+  text-align: center;
+  transform: rotate(-4deg);
+}
+
+.lcd__typed {
+  min-height: 1.1rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.pulse__row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: pre;
+}
+
+.pulse__glyph {
+  display: inline-block;
+}
+
+.pulse__track {
+  height: 0.5rem;
+  border: 1px solid var(--lcd-ink);
+  background: var(--lcd-bg);
+}
+
+.lcd__drain {
+  height: 100%;
+  transition: width var(--pulse-ms, 0ms) linear;
+}
+
+.keypad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
+}
+
+.keypad--frame-lit {
+  outline: 3px solid var(--key-lit);
+  outline-offset: 2px;
+}
+
+.keypad__functions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.keypad__scroll {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.keypad__digits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.key {
+  font: inherit;
+  min-height: 2.5rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.6rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+  cursor: pointer;
+}
+
+.key:disabled {
+  cursor: default;
+  color: var(--key-ink);
+}
+
+.key--lit {
+  background: var(--key-lit);
+  transform: translateY(1px);
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--key-lit);
+  outline-offset: 2px;
+}
+
+/* Replay tab: controls, phone on the left, thought panel and ending on the right */
+.replay__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.replay__group {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.replay__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+}
+
+.replay__field select,
+.replay__button {
+  font: inherit;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+}
+
+.replay__button {
+  cursor: pointer;
+}
+
+.replay__button[aria-pressed="true"] {
+  background: var(--chassis-bg);
+  color: #ffffff;
+}
+
+.replay__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.replay__button:focus-visible,
+.replay__field select:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.replay__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.replay__side {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.thoughts {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+}
+
+.thoughts__title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.thoughts__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thoughts__line {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--key-bg);
+}
+
+.thoughts__keys {
+  flex: none;
+  min-width: 4.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.thoughts__empty {
+  margin: 0;
+}
+
+.card {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+}
+
+.card p {
+  margin: 0;
+}
+
+.tombstone {
+  border-radius: 4rem 4rem 0.5rem 0.5rem;
+  text-align: center;
+  background: #c9c7c0;
+}
+
+.tombstone__epitaph {
+  font-style: italic;
+}
+
+.card--neutral {
+  background: var(--page-bg);
+}
+
+/* Report cards */
+.card__heading {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.card__words {
+  margin-bottom: 0.5rem;
+  font-style: italic;
+}
+
+.card__receipts {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card__receipt {
+  padding: 0.15rem 0;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.card--haunting {
+  border-left-width: 8px;
+}
+
+.card__copy {
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.4rem;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.card__copy:focus-visible,
+.card__manual:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.card__manual {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.4rem;
+  border: 2px solid var(--chassis-edge);
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+/*
+ * Greyed whisper. #5a5a5a on #ebe9e3 is 5.7:1, above the 4.5:1 WCAG AA minimum
+ * for normal text, so the card reads as set aside and stays legible.
+ */
+.card--whisper {
+  border-style: dashed;
+  border-color: #8a8a8a;
+  background: #ebe9e3;
+  color: #5a5a5a;
+}
+
+.card--whisper .card__heading {
+  font-weight: 600;
+}
+
+.card--rest {
+  background: var(--page-bg);
+}
+
+.card__stamp {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.report {
+  margin-top: 1rem;
+}
+.report__heading {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.15rem;
+}
+.report__none {
+  margin: 0;
+  font-style: italic;
+}
+
+/* Dial tab: phone on the left, how-to, mode toggle, ledger and last reply on the right */
+.dial__stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.dial__side {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.dial__panel {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+}
+
+.dial__title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.dial__steps {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.dial__line,
+.dial__note,
+.dial__hint {
+  margin: 0.2rem 0;
+}
+
+.dial__note {
+  font-size: 0.875rem;
+}
+
+.dial__hint {
+  font-weight: 600;
+}
+
+.dial__debits {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.dial__debit {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.dial__notice {
+  min-height: 1.45em;
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}

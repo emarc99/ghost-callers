@@ -1,0 +1,31 @@
+{
+  "name": "@ghost-callers/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "fixtures": "vitest run --root ../.. --mode web-fixtures apps/web/src/runs/fixtures.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/vt323": "catalog:",
+    "@ghost-callers/callers": "workspace:*",
+    "@ghost-callers/evidence": "workspace:*",
+    "@ghost-callers/guard": "workspace:*",
+    "@ghost-callers/haunted-bank": "workspace:*",
+    "@ghost-callers/phone": "workspace:*",
+    "@ghost-callers/protocol": "workspace:*",
+    "@ghost-callers/report": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:"
+  }
+}

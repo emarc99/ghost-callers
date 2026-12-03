@@ -1,0 +1,15 @@
+{
+  // Used by `pnpm typecheck`: checks the app, its build plugins and the Vite
+  // config, and emits nothing. The app ships a Vite bundle, so there is no
+  // tsconfig.build.json.
+  "extends": "../../tsconfig.base.json",
+  "include": ["src", "build", "vite.config.ts"],
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "noEmit": true
+  }
+}
