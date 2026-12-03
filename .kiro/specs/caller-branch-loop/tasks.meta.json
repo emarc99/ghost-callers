@@ -1,0 +1,86 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "requests[i].messages[0].content has \"Rules:\" followed by 3 rule lines and no missing-detail line (filter(line === EXPECTED_RULE) has length 0, expected 1). Fails for SEND_SCRIPT visit, repair visit, check-balance override, and buildDecisionMessages on redial trace steps.",
+      "lastRunTimestamp": 1796290357973
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290205284
+      },
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290226897
+      },
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290374310
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290205402
+      },
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290393137
+      },
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290895536
+      }
+    ],
+    "3.1 Add the rule to the decision prompt": [
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290205463
+      },
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290898830
+      },
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290934205
+      }
+    ],
+    "3.2 Verify the exploration and preservation tests now pass": [
+      {
+        "executionId": "f3fd4e0e-93ce-461a-a0dc-92fb24e8bba7",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290205587
+      },
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290937119
+      },
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290992964
+      }
+    ],
+    "3. Fix for the caller branch loop (missing-detail rule)": [
+      {
+        "executionId": "bf247436-bc83-47ef-a10a-ab909d146e76",
+        "chatSessionId": "sess_e0be2439-402b-4b2b-853b-a0a1345212c0",
+        "timestamp": 1796290993027
+      }
+    ]
+  }
+}
