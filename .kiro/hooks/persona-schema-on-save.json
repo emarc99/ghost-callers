@@ -1,0 +1,16 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "persona-schema-on-save",
+      "description": "Validate persona JSON files against schema on save",
+      "enabled": true,
+      "trigger": "PostFileSave",
+      "matcher": "packages[/\\\\]callers[/\\\\]personas[/\\\\].*\\.json$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @ghost-callers/callers test:personas"
+      }
+    }
+  ]
+}

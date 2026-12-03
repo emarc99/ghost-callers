@@ -1,0 +1,16 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "guard-mapping-reminder",
+      "description": "Remind agent to update guard mapping and Guard Soundness PBT when evidence kinds change",
+      "enabled": true,
+      "trigger": "PostFileSave",
+      "matcher": "packages[/\\\\]evidence[/\\\\]src[/\\\\]kinds\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "packages/evidence/src/kinds.ts changed. If an evidence kind was added or renamed, update the kind mapping in packages/guard and add a property test for it. Keep the Guard Soundness property test passing, and do not loosen it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "no-real-numbers",
+      "description": "Block writes containing non-synthetic Nigerian MSISDNs or API keys (exit code 2)",
+      "enabled": true,
+      "trigger": "PreToolUse",
+      "matcher": "fsWrite|strReplace|fs_write|str_replace",
+      "action": {
+        "type": "command",
+        "command": "node scripts/check-no-secrets.mjs"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "quick-haunt-on-stop",
+      "description": "Run fast guard and evidence smoke tests when agent turn finishes",
+      "enabled": true,
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "pnpm test:smoke"
+      }
+    }
+  ]
+}
