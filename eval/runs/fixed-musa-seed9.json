@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "persona": {
+    "schemaVersion": 1,
+    "id": "musa",
+    "name": "Musa",
+    "role": "Driver who works long routes between cities",
+    "phoneNumber": "+2348000000002",
+    "voice": {
+      "languages": [
+        "ha",
+        "en"
+      ],
+      "register": "Hausa-first; reads menu words in plain English",
+      "examples": [
+        "To, network ya dawo. Let me check if the money went.",
+        "Ban gane ba. What is 'Beneficiary'?",
+        "To, na gode. Now the PIN."
+      ],
+      "onRedial": "Kai, network ya katse. Bari in sake gwadawa."
+    },
+    "body": {
+      "network": "2G-Rural",
+      "human": {
+        "readingWpm": 160,
+        "keypressSeconds": 0.9
+      }
+    },
+    "lens": {
+      "evidenceKinds": [
+        "double_charge",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "session_timeout",
+        "goal_not_completed"
+      ],
+      "menuDepthTolerance": 5
+    },
+    "behaviour": {
+      "redialOn": [
+        "dropped"
+      ],
+      "maxRedials": 2
+    },
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    }
+  },
+  "phoneConfig": {
+    "seed": 9,
+    "phoneNumber": "+2348000000002",
+    "serviceCode": "*919#",
+    "network": {
+      "name": "2G-Rural",
+      "networkCode": "GHOST-2GR",
+      "latencyMs": 2200,
+      "jitterMs": 900,
+      "dropProbability": 0.15
+    },
+    "human": {
+      "readingWpm": 160,
+      "keypressSeconds": 0.9
+    }
+  },
+  "target": {
+    "serviceCode": "*919#",
+    "url": "http://127.0.0.1/ussd",
+    "mode": "fixed"
+  },
+  "trace": {
+    "personaId": "musa",
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    },
+    "seed": 9,
+    "serviceCode": "*919#",
+    "phoneNumber": "+2348000000002",
+    "steps": [
+      {
+        "action": {
+          "kind": "dial"
+        },
+        "thought": null,
+        "decision": null,
+        "record": {
+          "stepIndex": 0,
+          "sessionId": "sid-9-0",
+          "input": "",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1658,
+          "simulatedReadTypeMs": 0,
+          "elapsedSessionMs": 1663,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 1,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "2"
+        },
+        "thought": "To, gashi nan ya bude. Let me press 2 to send the money.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 1,
+          "sessionId": "sid-9-0",
+          "input": "2",
+          "screenText": "Enter recipient account number (10 digits)\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 1555,
+          "simulatedReadTypeMs": 5400,
+          "elapsedSessionMs": 8624,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 2,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0000000001"
+        },
+        "thought": "Ga shi yana tambayar account number. Let me put ADA's number 0000000001.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 2,
+          "sessionId": "sid-9-0",
+          "input": "0000000001",
+          "screenText": "Enter amount in naira\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 29,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 10,
+          "networkMs": 2603,
+          "simulatedReadTypeMs": 12000,
+          "elapsedSessionMs": 23237,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 3,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "5000"
+        },
+        "thought": "Wannan shine wajen saka kudi. Let me put 5000.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 3,
+          "sessionId": "sid-9-0",
+          "input": "5000",
+          "screenText": "Send NGN 5,000 to ADA OKAFOR?\n1. Yes\n2. No\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 10,
+          "networkMs": 1773,
+          "simulatedReadTypeMs": 5850,
+          "elapsedSessionMs": 30870,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 4,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "To, sun nuna sunan ADA OKAFOR daidai. Let me press 1 to confirm.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 4,
+          "sessionId": "sid-9-0",
+          "input": "1",
+          "screenText": "Enter your 4-digit PIN\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 30,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 1536,
+          "simulatedReadTypeMs": 5400,
+          "elapsedSessionMs": 37812,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 5,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1234"
+        },
+        "thought": "Yanzu gashi yana neman PIN dina. Let me enter 1234.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 5,
+          "sessionId": "sid-9-0",
+          "input": "1234",
+          "screenText": "Sent NGN 5,000 to ADA OKAFOR. Thank you.",
+          "replyKind": "END",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 40,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 7,
+          "networkMs": 2556,
+          "simulatedReadTypeMs": 5850,
+          "elapsedSessionMs": 46225,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 6,
+          "redialCount": 0,
+          "status": "ended"
+        }
+      }
+    ],
+    "outcome": "goal_reached",
+    "goalReached": true,
+    "redials": 0,
+    "llmCalls": 5,
+    "finalThought": null,
+    "decisionFailures": []
+  },
+  "ledgerDebits": [
+    {
+      "phoneNumber": "+2348000000002",
+      "recipientAccount": "0000000001",
+      "amountNaira": 5000,
+      "atMs": 1796319647098,
+      "sessionId": "sid-9-0",
+      "id": "D1"
+    }
+  ],
+  "evidence": [],
+  "draft": {
+    "personaId": "musa",
+    "summary": "Wannan sabis din na *919# yana da sauki wajen tura kudi amma ba a samu wata matsala ba a wannan karon.",
+    "complaints": [
+      {
+        "id": "C1",
+        "text": "Babu wata matsala da na fuskanta wajen tura kudin zuwa ga ADA OKAFOR saboda duk matakan sun biya da kyau.",
+        "kind": "general",
+        "cites": []
+      }
+    ],
+    "repairs": [
+      "stripped_fence"
+    ],
+    "raw": "```json\n{\n  \"summary\": \"Wannan sabis din na *919# yana da sauki wajen tura kudi amma ba a samu wata matsala ba a wannan karon.\",\n  \"complaints\": [\n    {\n      \"kind\": \"general\",\n      \"text\": \"Babu wata matsala da na fuskanta wajen tura kudin zuwa ga ADA OKAFOR saboda duk matakan sun biya da kyau.\",\n      \"cites\": []\n    }\n  ]\n}\n```"
+  },
+  "verdicts": [
+    {
+      "complaint": {
+        "id": "C1",
+        "text": "Babu wata matsala da na fuskanta wajen tura kudin zuwa ga ADA OKAFOR saboda duk matakan sun biya da kyau.",
+        "kind": "general",
+        "cites": []
+      },
+      "verdict": "whisper",
+      "rule": 1,
+      "reason": "cites no measurement"
+    }
+  ],
+  "hauntings": 0,
+  "whispers": 1,
+  "goalReached": true,
+  "outcome": "goal_reached",
+  "ending": {
+    "kind": "exorcised",
+    "stamp": "LINE EXORCISED · 0 HAUNTINGS",
+    "restLine": "Transfer cleared. This caller rests in peace."
+  }
+}

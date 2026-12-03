@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "persona": {
+    "schemaVersion": 1,
+    "id": "chidi",
+    "name": "Chidi",
+    "role": "Retired teacher who is partially sighted",
+    "phoneNumber": "+2348000000003",
+    "voice": {
+      "languages": [
+        "en"
+      ],
+      "register": "Careful, formal English",
+      "examples": [
+        "This screen asks for my PIN but does not say who receives the money.",
+        "The text is long. I must scroll before I can answer.",
+        "I will confirm the amount before I continue."
+      ],
+      "onRedial": "The call was cut off. I will dial again."
+    },
+    "body": {
+      "network": "3G-Urban",
+      "human": {
+        "readingWpm": 90,
+        "keypressSeconds": 1.5,
+        "largeTextMode": {
+          "charsPerLine": 12,
+          "linesPerPage": 4,
+          "scrollSeconds": 2.5
+        }
+      }
+    },
+    "lens": {
+      "evidenceKinds": [
+        "over_length",
+        "unclear_confirmation",
+        "pin_exposed",
+        "goal_not_completed"
+      ],
+      "menuDepthTolerance": 5
+    },
+    "behaviour": {
+      "redialOn": [],
+      "maxRedials": 0
+    },
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    }
+  },
+  "phoneConfig": {
+    "seed": 2,
+    "phoneNumber": "+2348000000003",
+    "serviceCode": "*919#",
+    "network": {
+      "name": "3G-Urban",
+      "networkCode": "GHOST-3GU",
+      "latencyMs": 350,
+      "jitterMs": 120,
+      "dropProbability": 0.01
+    },
+    "human": {
+      "readingWpm": 90,
+      "keypressSeconds": 1.5,
+      "largeTextMode": {
+        "charsPerLine": 12,
+        "linesPerPage": 4,
+        "scrollSeconds": 2.5
+      }
+    }
+  },
+  "target": {
+    "serviceCode": "*919#",
+    "url": "http://127.0.0.1/ussd",
+    "mode": "fixed"
+  },
+  "trace": {
+    "personaId": "chidi",
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    },
+    "seed": 2,
+    "serviceCode": "*919#",
+    "phoneNumber": "+2348000000003",
+    "steps": [
+      {
+        "action": {
+          "kind": "dial"
+        },
+        "thought": null,
+        "decision": null,
+        "record": {
+          "stepIndex": 0,
+          "sessionId": "sid-2-0",
+          "input": "",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 406,
+          "simulatedReadTypeMs": 0,
+          "elapsedSessionMs": 411,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 1,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "2"
+        },
+        "thought": "I need to send money, so I will select option 2.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 1,
+          "sessionId": "sid-2-0",
+          "input": "2",
+          "screenText": "Enter recipient account number (10 digits)\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 7,
+          "networkMs": 298,
+          "simulatedReadTypeMs": 12000,
+          "elapsedSessionMs": 12716,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 2,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0000000001"
+        },
+        "thought": "I will enter the recipient account number I was given, which is 0000000001.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 2,
+          "sessionId": "sid-2-0",
+          "input": "0000000001",
+          "screenText": "Enter amount in naira\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 29,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 9,
+          "networkMs": 440,
+          "simulatedReadTypeMs": 22833,
+          "elapsedSessionMs": 35998,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 3,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "5000"
+        },
+        "thought": "I will enter the amount of 5000 naira as instructed.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 3,
+          "sessionId": "sid-2-0",
+          "input": "5000",
+          "screenText": "Send NGN 5,000 to ADA OKAFOR?\n1. Yes\n2. No\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 350,
+          "simulatedReadTypeMs": 10000,
+          "elapsedSessionMs": 46353,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 4,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "The screen confirms the recipient and amount are correct, so I will select option 1 to proceed.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 4,
+          "sessionId": "sid-2-0",
+          "input": "1",
+          "screenText": "Enter your 4-digit PIN\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 30,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 8,
+          "networkMs": 418,
+          "simulatedReadTypeMs": 12000,
+          "elapsedSessionMs": 58779,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 5,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1234"
+        },
+        "thought": "This screen asks for my PIN to complete the transfer, so I will enter 1234.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 5,
+          "sessionId": "sid-2-0",
+          "input": "1234",
+          "screenText": "Sent NGN 5,000 to ADA OKAFOR. Thank you.",
+          "replyKind": "END",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 40,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 419,
+          "simulatedReadTypeMs": 10000,
+          "elapsedSessionMs": 69204,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 6,
+          "redialCount": 0,
+          "status": "ended"
+        }
+      }
+    ],
+    "outcome": "goal_reached",
+    "goalReached": true,
+    "redials": 0,
+    "llmCalls": 5,
+    "finalThought": null,
+    "decisionFailures": []
+  },
+  "ledgerDebits": [
+    {
+      "phoneNumber": "+2348000000003",
+      "recipientAccount": "0000000001",
+      "amountNaira": 5000,
+      "atMs": 1796319729221,
+      "sessionId": "sid-2-0",
+      "id": "D1"
+    }
+  ],
+  "evidence": [],
+  "draft": {
+    "personaId": "chidi",
+    "summary": "I was able to complete the money transfer to Ada Okafor, but the service provided no measurements to verify the transaction details.",
+    "complaints": [
+      {
+        "id": "C1",
+        "text": "The phone recorded no measurements regarding the successful transfer or account balance to verify my actions.",
+        "kind": "transaction details",
+        "cites": []
+      }
+    ],
+    "repairs": [
+      "stripped_fence"
+    ],
+    "raw": "```json\n{\"summary\": \"I was able to complete the money transfer to Ada Okafor, but the service provided no measurements to verify the transaction details.\", \"complaints\": [{\"kind\": \"transaction details\", \"text\": \"The phone recorded no measurements regarding the successful transfer or account balance to verify my actions.\", \"cites\": []}]}\n```"
+  },
+  "verdicts": [
+    {
+      "complaint": {
+        "id": "C1",
+        "text": "The phone recorded no measurements regarding the successful transfer or account balance to verify my actions.",
+        "kind": "transaction details",
+        "cites": []
+      },
+      "verdict": "whisper",
+      "rule": 1,
+      "reason": "cites no measurement"
+    }
+  ],
+  "hauntings": 0,
+  "whispers": 1,
+  "goalReached": true,
+  "outcome": "goal_reached",
+  "ending": {
+    "kind": "exorcised",
+    "stamp": "LINE EXORCISED · 0 HAUNTINGS",
+    "restLine": "Transfer cleared. This caller rests in peace."
+  }
+}

@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "persona": {
+    "schemaVersion": 1,
+    "id": "musa",
+    "name": "Musa",
+    "role": "Driver who works long routes between cities",
+    "phoneNumber": "+2348000000002",
+    "voice": {
+      "languages": [
+        "ha",
+        "en"
+      ],
+      "register": "Hausa-first; reads menu words in plain English",
+      "examples": [
+        "To, network ya dawo. Let me check if the money went.",
+        "Ban gane ba. What is 'Beneficiary'?",
+        "To, na gode. Now the PIN."
+      ],
+      "onRedial": "Kai, network ya katse. Bari in sake gwadawa."
+    },
+    "body": {
+      "network": "2G-Rural",
+      "human": {
+        "readingWpm": 160,
+        "keypressSeconds": 0.9
+      }
+    },
+    "lens": {
+      "evidenceKinds": [
+        "double_charge",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "session_timeout",
+        "goal_not_completed"
+      ],
+      "menuDepthTolerance": 5
+    },
+    "behaviour": {
+      "redialOn": [
+        "dropped"
+      ],
+      "maxRedials": 2
+    },
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    }
+  },
+  "phoneConfig": {
+    "seed": 9,
+    "phoneNumber": "+2348000000002",
+    "serviceCode": "*919#",
+    "network": {
+      "name": "2G-Rural",
+      "networkCode": "GHOST-2GR",
+      "latencyMs": 2200,
+      "jitterMs": 900,
+      "dropProbability": 0.15
+    },
+    "human": {
+      "readingWpm": 160,
+      "keypressSeconds": 0.9
+    }
+  },
+  "target": {
+    "serviceCode": "*919#",
+    "url": "http://127.0.0.1/ussd",
+    "mode": "broken"
+  },
+  "trace": {
+    "personaId": "musa",
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    },
+    "seed": 9,
+    "serviceCode": "*919#",
+    "phoneNumber": "+2348000000002",
+    "steps": [
+      {
+        "action": {
+          "kind": "dial"
+        },
+        "thought": null,
+        "decision": null,
+        "record": {
+          "stepIndex": 0,
+          "sessionId": "sid-9-0",
+          "input": "",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1658,
+          "simulatedReadTypeMs": 0,
+          "elapsedSessionMs": 1663,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 1,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "2"
+        },
+        "thought": "To, gani nan zani tura kudi, so I will press 2 for Send money.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": [
+            "stripped_fence"
+          ]
+        },
+        "record": {
+          "stepIndex": 1,
+          "sessionId": "sid-9-0",
+          "input": "2",
+          "screenText": "Select bank\n1. First Demo Bank\n2. Second Demo Bank\n3. Third Demo Bank",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 69,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 1555,
+          "simulatedReadTypeMs": 5400,
+          "elapsedSessionMs": 8624,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 2,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Babu bankin da aka gaya mani a rubuce, so let me just pick 1 for First Demo Bank.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 2,
+          "sessionId": "sid-9-0",
+          "input": "1",
+          "screenText": "Select branch\n1. Lagos Main\n2. Abuja Central\n3. Kano Market\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 67,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 7,
+          "networkMs": 2603,
+          "simulatedReadTypeMs": 6150,
+          "elapsedSessionMs": 17384,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 3,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Ban san wanne branch bane, so I will choose 1 for Lagos Main.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 3,
+          "sessionId": "sid-9-0",
+          "input": "1",
+          "screenText": "Select account type\n1. Savings\n2. Current\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 49,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 3,
+          "networkMs": 1773,
+          "simulatedReadTypeMs": 5775,
+          "elapsedSessionMs": 24935,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 4,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Ban san wanne account type ba, let me just select 1 for Savings.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 4,
+          "sessionId": "sid-9-0",
+          "input": "1",
+          "screenText": "Enter recipient account number (10 digits)\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1536,
+          "simulatedReadTypeMs": 4275,
+          "elapsedSessionMs": 30751,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 5,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0000000001"
+        },
+        "thought": "Ga shi nan zani saka account number din Ada Okafor, wato 0000000001.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 5,
+          "sessionId": "sid-9-0",
+          "input": "0000000001",
+          "screenText": "Enter amount in naira\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 29,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 2556,
+          "simulatedReadTypeMs": 12000,
+          "elapsedSessionMs": 45313,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 6,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "5000"
+        },
+        "thought": "To, gani nan zani saka kudin da zan tura, wato 5000.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 6,
+          "sessionId": "sid-9-0",
+          "input": "5000",
+          "screenText": "Enter your 4-digit PIN\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 30,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 3,
+          "networkMs": 1810,
+          "simulatedReadTypeMs": 5850,
+          "elapsedSessionMs": 52976,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 7,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1234"
+        },
+        "thought": "To, gani nan zani saka PIN dina 1234.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 7,
+          "sessionId": "sid-9-0",
+          "input": "1234",
+          "screenText": "Sent NGN 5,000 to ADA OKAFOR with PIN 1234. Thank you.",
+          "replyKind": "END",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 54,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 11010,
+          "networkMs": 1817,
+          "simulatedReadTypeMs": 5850,
+          "elapsedSessionMs": 71653,
+          "replyLate": true,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 8,
+          "redialCount": 0,
+          "status": "ended"
+        }
+      }
+    ],
+    "outcome": "goal_reached",
+    "goalReached": true,
+    "redials": 0,
+    "llmCalls": 7,
+    "finalThought": null,
+    "decisionFailures": []
+  },
+  "ledgerDebits": [
+    {
+      "phoneNumber": "+2348000000002",
+      "recipientAccount": "0000000001",
+      "amountNaira": 5000,
+      "atMs": 1796319572469,
+      "sessionId": "sid-9-0",
+      "id": "D1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "stepIndex": 1,
+      "sessionId": "sid-9-0",
+      "kind": "no_way_back",
+      "summary": "step 1 screen 'Select bank' offers no 0 or 00"
+    },
+    {
+      "id": "E2",
+      "kind": "deep_menu",
+      "stepIndex": 6,
+      "sessionId": "sid-9-0",
+      "depth": 6,
+      "tolerance": 5,
+      "summary": "reached 6 screens below the first menu, tolerance 5"
+    },
+    {
+      "id": "E3",
+      "kind": "unclear_confirmation",
+      "stepIndex": 6,
+      "sessionId": "sid-9-0",
+      "amountShown": false,
+      "recipientShown": false,
+      "summary": "step 6 asks for the PIN before showing the amount and the recipient"
+    },
+    {
+      "id": "E4",
+      "stepIndex": 7,
+      "sessionId": "sid-9-0",
+      "kind": "slow_reply",
+      "serverMs": 11010,
+      "summary": "step 7 reply 'Sent NGN 5,000 to ADA OKAFOR with PIN **' took 11.0 s"
+    },
+    {
+      "id": "E5",
+      "stepIndex": 7,
+      "sessionId": "sid-9-0",
+      "kind": "pin_exposed",
+      "summary": "step 7 screen 'Sent NGN 5,000 to ADA OKAFOR with PIN **' shows the PIN"
+    }
+  ],
+  "draft": {
+    "personaId": "musa",
+    "summary": "Na tura kudin zuwa ga Ada Okafor amma tsarin ya bani wahala sosai ta fuskar komawa baya da kuma nuna sirrin PIN dina.",
+    "complaints": [
+      {
+        "id": "C1",
+        "text": "Ina cikin zabar banki a First Demo Bank, na ga babu wani madanni na 'back' ko komawa baya kamar yadda E1 ya nuna.",
+        "kind": "no_way_back",
+        "cites": [
+          "E1"
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "Wannan tsarin yana da zurfi sosai saboda na shiga allon shafuka da yawa gaba da gaba kafin na gama, kamar yadda E2 ya tabbatar.",
+        "kind": "deep_menu",
+        "cites": [
+          "E2"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "Abin haushi shi ne tsarin ya sanya na saka PIN dina kafin ma ya nuna mani sunan wanda zan tura wa da kudin, kamar yadda aka gani a E3.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E3"
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "Jiran sakon amsa daga baya ya dauki lokaci mai tsawo sosai, wato kusan dakiku 11, kamar yadda aka auna a E4.",
+        "kind": "slow_reply",
+        "cites": [
+          "E4"
+        ]
+      },
+      {
+        "id": "C5",
+        "text": "A karshe, abin tsoro shi ne sakon da ya fito ya bayyana lambar sirri ta PIN dina fili wanda hakan hatsari ne ga tsaro na, kamar yadda E5 ya nuna.",
+        "kind": "pin_exposed",
+        "cites": [
+          "E5"
+        ]
+      },
+      {
+        "id": "C6",
+        "text": "Haka kuma, yana da kyau su sauwake hanya domin direbobi masu zirga-zirga tsakanin birane kamar ni ba su da lokacin batawa a irin wadannan dogayen matakai.",
+        "kind": "general",
+        "cites": []
+      }
+    ],
+    "repairs": [
+      "stripped_fence"
+    ],
+    "raw": "```json\n{\n  \"summary\": \"Na tura kudin zuwa ga Ada Okafor amma tsarin ya bani wahala sosai ta fuskar komawa baya da kuma nuna sirrin PIN dina.\",\n  \"complaints\": [\n    {\n      \"kind\": \"no_way_back\",\n      \"text\": \"Ina cikin zabar banki a First Demo Bank, na ga babu wani madanni na 'back' ko komawa baya kamar yadda E1 ya nuna.\",\n      \"cites\": [\n        \"E1\"\n      ]\n    },\n    {\n      \"kind\": \"deep_menu\",\n      \"text\": \"Wannan tsarin yana da zurfi sosai saboda na shiga allon shafuka da yawa gaba da gaba kafin na gama, kamar yadda E2 ya tabbatar.\",\n      \"cites\": [\n        \"E2\"\n      ]\n    },\n    {\n      \"kind\": \"unclear_confirmation\",\n      \"text\": \"Abin haushi shi ne tsarin ya sanya na saka PIN dina kafin ma ya nuna mani sunan wanda zan tura wa da kudin, kamar yadda aka gani a E3.\",\n      \"cites\": [\n        \"E3\"\n      ]\n    },\n    {\n      \"kind\": \"slow_reply\",\n      \"text\": \"Jiran sakon amsa daga baya ya dauki lokaci mai tsawo sosai, wato kusan dakiku 11, kamar yadda aka auna a E4.\",\n      \"cites\": [\n        \"E4\"\n      ]\n    },\n    {\n      \"kind\": \"pin_exposed\",\n      \"text\": \"A karshe, abin tsoro shi ne sakon da ya fito ya bayyana lambar sirri ta PIN dina fili wanda hakan hatsari ne ga tsaro na, kamar yadda E5 ya nuna.\",\n      \"cites\": [\n        \"E5\"\n      ]\n    },\n    {\n      \"kind\": \"general\",\n      \"text\": \"Haka kuma, yana da kyau su sauwake hanya domin direbobi masu zirga-zirga tsakanin birane kamar ni ba su da lokacin batawa a irin wadannan dogayen matakai.\",\n      \"cites\": []\n    }\n  ]\n}\n```"
+  },
+  "verdicts": [
+    {
+      "complaint": {
+        "id": "C1",
+        "text": "Ina cikin zabar banki a First Demo Bank, na ga babu wani madanni na 'back' ko komawa baya kamar yadda E1 ya nuna.",
+        "kind": "no_way_back",
+        "cites": [
+          "E1"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E1",
+          "stepIndex": 1,
+          "sessionId": "sid-9-0",
+          "kind": "no_way_back",
+          "summary": "step 1 screen 'Select bank' offers no 0 or 00"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C2",
+        "text": "Wannan tsarin yana da zurfi sosai saboda na shiga allon shafuka da yawa gaba da gaba kafin na gama, kamar yadda E2 ya tabbatar.",
+        "kind": "deep_menu",
+        "cites": [
+          "E2"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E2",
+          "kind": "deep_menu",
+          "stepIndex": 6,
+          "sessionId": "sid-9-0",
+          "depth": 6,
+          "tolerance": 5,
+          "summary": "reached 6 screens below the first menu, tolerance 5"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C3",
+        "text": "Abin haushi shi ne tsarin ya sanya na saka PIN dina kafin ma ya nuna mani sunan wanda zan tura wa da kudin, kamar yadda aka gani a E3.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E3"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E3",
+          "kind": "unclear_confirmation",
+          "stepIndex": 6,
+          "sessionId": "sid-9-0",
+          "amountShown": false,
+          "recipientShown": false,
+          "summary": "step 6 asks for the PIN before showing the amount and the recipient"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C4",
+        "text": "Jiran sakon amsa daga baya ya dauki lokaci mai tsawo sosai, wato kusan dakiku 11, kamar yadda aka auna a E4.",
+        "kind": "slow_reply",
+        "cites": [
+          "E4"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E4",
+          "stepIndex": 7,
+          "sessionId": "sid-9-0",
+          "kind": "slow_reply",
+          "serverMs": 11010,
+          "summary": "step 7 reply 'Sent NGN 5,000 to ADA OKAFOR with PIN **' took 11.0 s"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C5",
+        "text": "A karshe, abin tsoro shi ne sakon da ya fito ya bayyana lambar sirri ta PIN dina fili wanda hakan hatsari ne ga tsaro na, kamar yadda E5 ya nuna.",
+        "kind": "pin_exposed",
+        "cites": [
+          "E5"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E5",
+          "stepIndex": 7,
+          "sessionId": "sid-9-0",
+          "kind": "pin_exposed",
+          "summary": "step 7 screen 'Sent NGN 5,000 to ADA OKAFOR with PIN **' shows the PIN"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C6",
+        "text": "Haka kuma, yana da kyau su sauwake hanya domin direbobi masu zirga-zirga tsakanin birane kamar ni ba su da lokacin batawa a irin wadannan dogayen matakai.",
+        "kind": "general",
+        "cites": []
+      },
+      "verdict": "whisper",
+      "rule": 1,
+      "reason": "cites no measurement"
+    }
+  ],
+  "hauntings": 5,
+  "whispers": 1,
+  "goalReached": true,
+  "outcome": "goal_reached",
+  "ending": {
+    "kind": "tombstone",
+    "epitaph": "Here lies Musa, who sent ₦5,000 but found no way back."
+  }
+}

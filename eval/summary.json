@@ -1,0 +1,297 @@
+{
+  "summaryVersion": 1,
+  "runs": {
+    "total": 12,
+    "broken": 6,
+    "fixed": 6
+  },
+  "plantedBugs": {
+    "total": 8,
+    "kinds": [
+      "over_length",
+      "deep_menu",
+      "no_way_back",
+      "input_kills_session",
+      "slow_reply",
+      "unclear_confirmation",
+      "pin_exposed",
+      "double_charge"
+    ]
+  },
+  "broken": {
+    "modelAlone": {
+      "found": 7,
+      "kinds": [
+        "over_length",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "double_charge"
+      ]
+    },
+    "withGuard": {
+      "found": 7,
+      "kinds": [
+        "over_length",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "double_charge"
+      ]
+    },
+    "measuredBySimulator": {
+      "found": 7,
+      "kinds": [
+        "over_length",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "double_charge"
+      ]
+    },
+    "outsideEveryCallersLens": [
+      "input_kills_session"
+    ],
+    "otherProvenKinds": [
+      "goal_not_completed"
+    ],
+    "hauntings": 26,
+    "doubleDebitRuns": 1,
+    "transfersCompleted": 5
+  },
+  "fixed": {
+    "modelAlone": {
+      "falseAlarms": 7
+    },
+    "withGuard": {
+      "falseAlarms": 0,
+      "kinds": []
+    },
+    "transfersCompleted": 6
+  },
+  "whispers": {
+    "total": 10,
+    "byRule": {
+      "1": {
+        "reason": "cites no measurement",
+        "broken": 3,
+        "fixed": 7,
+        "total": 10
+      },
+      "2": {
+        "reason": "cites an id that was never measured",
+        "broken": 0,
+        "fixed": 0,
+        "total": 0
+      },
+      "3": {
+        "reason": "is about something the simulator can't measure",
+        "broken": 0,
+        "fixed": 0,
+        "total": 0
+      },
+      "4": {
+        "reason": "cites measured ids, but none of the kind it claims",
+        "broken": 0,
+        "fixed": 0,
+        "total": 0
+      }
+    }
+  },
+  "perRun": [
+    {
+      "file": "broken-chidi-seed2.json",
+      "mode": "broken",
+      "caller": "chidi",
+      "seed": 2,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 3,
+      "hauntings": 2,
+      "whispers": 1,
+      "provenKinds": [
+        "unclear_confirmation",
+        "pin_exposed"
+      ]
+    },
+    {
+      "file": "broken-chidi-seed3.json",
+      "mode": "broken",
+      "caller": "chidi",
+      "seed": 3,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 3,
+      "hauntings": 2,
+      "whispers": 1,
+      "provenKinds": [
+        "unclear_confirmation",
+        "pin_exposed"
+      ]
+    },
+    {
+      "file": "broken-mama-ngozi-seed2.json",
+      "mode": "broken",
+      "caller": "mama-ngozi",
+      "seed": 2,
+      "outcome": "dropped",
+      "goalReached": false,
+      "redials": 0,
+      "rawComplaints": 5,
+      "hauntings": 5,
+      "whispers": 0,
+      "provenKinds": [
+        "over_length",
+        "deep_menu",
+        "no_way_back",
+        "unclear_confirmation",
+        "goal_not_completed"
+      ]
+    },
+    {
+      "file": "broken-mama-ngozi-seed4.json",
+      "mode": "broken",
+      "caller": "mama-ngozi",
+      "seed": 4,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 6,
+      "hauntings": 6,
+      "whispers": 0,
+      "provenKinds": [
+        "over_length",
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed"
+      ]
+    },
+    {
+      "file": "broken-musa-seed18.json",
+      "mode": "broken",
+      "caller": "musa",
+      "seed": 18,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 1,
+      "rawComplaints": 6,
+      "hauntings": 6,
+      "whispers": 0,
+      "provenKinds": [
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "double_charge"
+      ]
+    },
+    {
+      "file": "broken-musa-seed9.json",
+      "mode": "broken",
+      "caller": "musa",
+      "seed": 9,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 6,
+      "hauntings": 5,
+      "whispers": 1,
+      "provenKinds": [
+        "deep_menu",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed"
+      ]
+    },
+    {
+      "file": "fixed-chidi-seed2.json",
+      "mode": "fixed",
+      "caller": "chidi",
+      "seed": 2,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 1,
+      "hauntings": 0,
+      "whispers": 1,
+      "provenKinds": []
+    },
+    {
+      "file": "fixed-chidi-seed3.json",
+      "mode": "fixed",
+      "caller": "chidi",
+      "seed": 3,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 2,
+      "hauntings": 0,
+      "whispers": 2,
+      "provenKinds": []
+    },
+    {
+      "file": "fixed-mama-ngozi-seed2.json",
+      "mode": "fixed",
+      "caller": "mama-ngozi",
+      "seed": 2,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 1,
+      "hauntings": 0,
+      "whispers": 1,
+      "provenKinds": []
+    },
+    {
+      "file": "fixed-mama-ngozi-seed4.json",
+      "mode": "fixed",
+      "caller": "mama-ngozi",
+      "seed": 4,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 1,
+      "hauntings": 0,
+      "whispers": 1,
+      "provenKinds": []
+    },
+    {
+      "file": "fixed-musa-seed18.json",
+      "mode": "fixed",
+      "caller": "musa",
+      "seed": 18,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 1,
+      "hauntings": 0,
+      "whispers": 1,
+      "provenKinds": []
+    },
+    {
+      "file": "fixed-musa-seed9.json",
+      "mode": "fixed",
+      "caller": "musa",
+      "seed": 9,
+      "outcome": "goal_reached",
+      "goalReached": true,
+      "redials": 0,
+      "rawComplaints": 1,
+      "hauntings": 0,
+      "whispers": 1,
+      "provenKinds": []
+    }
+  ]
+}

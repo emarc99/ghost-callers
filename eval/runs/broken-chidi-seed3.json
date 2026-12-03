@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "persona": {
+    "schemaVersion": 1,
+    "id": "chidi",
+    "name": "Chidi",
+    "role": "Retired teacher who is partially sighted",
+    "phoneNumber": "+2348000000003",
+    "voice": {
+      "languages": [
+        "en"
+      ],
+      "register": "Careful, formal English",
+      "examples": [
+        "This screen asks for my PIN but does not say who receives the money.",
+        "The text is long. I must scroll before I can answer.",
+        "I will confirm the amount before I continue."
+      ],
+      "onRedial": "The call was cut off. I will dial again."
+    },
+    "body": {
+      "network": "3G-Urban",
+      "human": {
+        "readingWpm": 90,
+        "keypressSeconds": 1.5,
+        "largeTextMode": {
+          "charsPerLine": 12,
+          "linesPerPage": 4,
+          "scrollSeconds": 2.5
+        }
+      }
+    },
+    "lens": {
+      "evidenceKinds": [
+        "over_length",
+        "unclear_confirmation",
+        "pin_exposed",
+        "goal_not_completed"
+      ],
+      "menuDepthTolerance": 5
+    },
+    "behaviour": {
+      "redialOn": [],
+      "maxRedials": 0
+    },
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    }
+  },
+  "phoneConfig": {
+    "seed": 3,
+    "phoneNumber": "+2348000000003",
+    "serviceCode": "*919#",
+    "network": {
+      "name": "3G-Urban",
+      "networkCode": "GHOST-3GU",
+      "latencyMs": 350,
+      "jitterMs": 120,
+      "dropProbability": 0.01
+    },
+    "human": {
+      "readingWpm": 90,
+      "keypressSeconds": 1.5,
+      "largeTextMode": {
+        "charsPerLine": 12,
+        "linesPerPage": 4,
+        "scrollSeconds": 2.5
+      }
+    }
+  },
+  "target": {
+    "serviceCode": "*919#",
+    "url": "http://127.0.0.1/ussd",
+    "mode": "broken"
+  },
+  "trace": {
+    "personaId": "chidi",
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    },
+    "seed": 3,
+    "serviceCode": "*919#",
+    "phoneNumber": "+2348000000003",
+    "steps": [
+      {
+        "action": {
+          "kind": "dial"
+        },
+        "thought": null,
+        "decision": null,
+        "record": {
+          "stepIndex": 0,
+          "sessionId": "sid-3-0",
+          "input": "",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 3,
+          "networkMs": 403,
+          "simulatedReadTypeMs": 0,
+          "elapsedSessionMs": 406,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 1,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "2"
+        },
+        "thought": "I need to send money, so I will select option 2.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 1,
+          "sessionId": "sid-3-0",
+          "input": "2",
+          "screenText": "Select bank\n1. First Demo Bank\n2. Second Demo Bank\n3. Third Demo Bank",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 69,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 2,
+          "networkMs": 339,
+          "simulatedReadTypeMs": 12000,
+          "elapsedSessionMs": 12747,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 2,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "I was not told which bank the recipient uses, so I will pick the first option and continue.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 2,
+          "sessionId": "sid-3-0",
+          "input": "1",
+          "screenText": "Select branch\n1. Lagos Main\n2. Abuja Central\n3. Kano Market\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 67,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 413,
+          "simulatedReadTypeMs": 13333,
+          "elapsedSessionMs": 26498,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 3,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "The menu asks for a branch, which I do not know, so I will select the first one and move forward.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 3,
+          "sessionId": "sid-3-0",
+          "input": "1",
+          "screenText": "Select account type\n1. Savings\n2. Current\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 49,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 4,
+          "networkMs": 347,
+          "simulatedReadTypeMs": 15167,
+          "elapsedSessionMs": 42016,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 4,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "I do not know the account type, so I will select savings as the first option.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 4,
+          "sessionId": "sid-3-0",
+          "input": "1",
+          "screenText": "Enter recipient account number (10 digits)\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 293,
+          "simulatedReadTypeMs": 10000,
+          "elapsedSessionMs": 52315,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 5,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0000000001"
+        },
+        "thought": "I will enter the recipient account number which is 0000000001.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 5,
+          "sessionId": "sid-3-0",
+          "input": "0000000001",
+          "screenText": "Enter amount in naira\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 29,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 277,
+          "simulatedReadTypeMs": 22833,
+          "elapsedSessionMs": 75430,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 6,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "5000"
+        },
+        "thought": "I will enter the amount of 5000 naira.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 6,
+          "sessionId": "sid-3-0",
+          "input": "5000",
+          "screenText": "Enter your 4-digit PIN\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 30,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 401,
+          "simulatedReadTypeMs": 10000,
+          "elapsedSessionMs": 85836,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 7,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1234"
+        },
+        "thought": "This screen asks for my PIN, and I will enter 1234 to complete the transfer.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 7,
+          "sessionId": "sid-3-0",
+          "input": "1234",
+          "screenText": "Sent NGN 5,000 to ADA OKAFOR with PIN 1234. Thank you.",
+          "replyKind": "END",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 54,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 11014,
+          "networkMs": 420,
+          "simulatedReadTypeMs": 10000,
+          "elapsedSessionMs": 107270,
+          "replyLate": true,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 8,
+          "redialCount": 0,
+          "status": "ended"
+        }
+      }
+    ],
+    "outcome": "goal_reached",
+    "goalReached": true,
+    "redials": 0,
+    "llmCalls": 7,
+    "finalThought": null,
+    "decisionFailures": []
+  },
+  "ledgerDebits": [
+    {
+      "phoneNumber": "+2348000000003",
+      "recipientAccount": "0000000001",
+      "amountNaira": 5000,
+      "atMs": 1796320172934,
+      "sessionId": "sid-3-0",
+      "id": "D1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "unclear_confirmation",
+      "stepIndex": 6,
+      "sessionId": "sid-3-0",
+      "amountShown": false,
+      "recipientShown": false,
+      "summary": "step 6 asks for the PIN before showing the amount and the recipient"
+    },
+    {
+      "id": "E2",
+      "stepIndex": 7,
+      "sessionId": "sid-3-0",
+      "kind": "pin_exposed",
+      "summary": "step 7 screen 'Sent NGN 5,000 to ADA OKAFOR with PIN **' shows the PIN"
+    }
+  ],
+  "draft": {
+    "personaId": "chidi",
+    "summary": "As a retired teacher with partial sight, I found the banking USSD service worrisome because it prompted me for my secure PIN before I could verify the transaction details and then exposed my PIN on the final success screen.",
+    "complaints": [
+      {
+        "id": "C1",
+        "text": "It is quite improper that the system asked for my 4-digit PIN before showing me the recipient's name and the exact amount to be transferred.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E1"
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The final confirmation screen improperly displayed my confidential PIN in plain view, which is a serious security risk.",
+        "kind": "pin_exposed",
+        "cites": [
+          "E2"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "Navigating through unfamiliar bank branches and account types without clear instructions made the process unnecessarily difficult for someone with partial sight.",
+        "kind": "accessibility",
+        "cites": []
+      }
+    ],
+    "repairs": [
+      "stripped_fence"
+    ],
+    "raw": "```json\n{\n  \"summary\": \"As a retired teacher with partial sight, I found the banking USSD service worrisome because it prompted me for my secure PIN before I could verify the transaction details and then exposed my PIN on the final success screen.\",\n  \"complaints\": [\n    {\n      \"kind\": \"unclear_confirmation\",\n      \"text\": \"It is quite improper that the system asked for my 4-digit PIN before showing me the recipient's name and the exact amount to be transferred.\",\n      \"cites\": [\"E1\"]\n    },\n    {\n      \"kind\": \"pin_exposed\",\n      \"text\": \"The final confirmation screen improperly displayed my confidential PIN in plain view, which is a serious security risk.\",\n      \"cites\": [\"E2\"]\n    },\n    {\n      \"kind\": \"accessibility\",\n      \"text\": \"Navigating through unfamiliar bank branches and account types without clear instructions made the process unnecessarily difficult for someone with partial sight.\",\n      \"cites\": []\n    }\n  ]\n}\n```"
+  },
+  "verdicts": [
+    {
+      "complaint": {
+        "id": "C1",
+        "text": "It is quite improper that the system asked for my 4-digit PIN before showing me the recipient's name and the exact amount to be transferred.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E1"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E1",
+          "kind": "unclear_confirmation",
+          "stepIndex": 6,
+          "sessionId": "sid-3-0",
+          "amountShown": false,
+          "recipientShown": false,
+          "summary": "step 6 asks for the PIN before showing the amount and the recipient"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C2",
+        "text": "The final confirmation screen improperly displayed my confidential PIN in plain view, which is a serious security risk.",
+        "kind": "pin_exposed",
+        "cites": [
+          "E2"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E2",
+          "stepIndex": 7,
+          "sessionId": "sid-3-0",
+          "kind": "pin_exposed",
+          "summary": "step 7 screen 'Sent NGN 5,000 to ADA OKAFOR with PIN **' shows the PIN"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C3",
+        "text": "Navigating through unfamiliar bank branches and account types without clear instructions made the process unnecessarily difficult for someone with partial sight.",
+        "kind": "accessibility",
+        "cites": []
+      },
+      "verdict": "whisper",
+      "rule": 1,
+      "reason": "cites no measurement"
+    }
+  ],
+  "hauntings": 2,
+  "whispers": 1,
+  "goalReached": true,
+  "outcome": "goal_reached",
+  "ending": {
+    "kind": "tombstone",
+    "epitaph": "Here lies Chidi, who sent ₦5,000 but was asked to confirm blind."
+  }
+}

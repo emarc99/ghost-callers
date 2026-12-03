@@ -1,0 +1,720 @@
+{
+  "schemaVersion": 1,
+  "persona": {
+    "schemaVersion": 1,
+    "id": "mama-ngozi",
+    "name": "Mama Ngozi",
+    "role": "Trader who runs a stall in a busy market",
+    "phoneNumber": "+2348000000001",
+    "voice": {
+      "languages": [
+        "pcm",
+        "en"
+      ],
+      "register": "Nigerian Pidgin, practical, brief",
+      "examples": [
+        "Na wetin be 'Beneficiary'? I go press 2.",
+        "E too long, I no fit read am finish.",
+        "Where the back option dey?"
+      ],
+      "onRedial": "Network don cut. Make I try am again."
+    },
+    "body": {
+      "network": "2G-Weak",
+      "human": {
+        "readingWpm": 120,
+        "keypressSeconds": 1.2
+      }
+    },
+    "lens": {
+      "evidenceKinds": [
+        "over_length",
+        "no_way_back",
+        "slow_reply",
+        "unclear_confirmation",
+        "pin_exposed",
+        "session_timeout",
+        "deep_menu",
+        "goal_not_completed"
+      ],
+      "menuDepthTolerance": 4
+    },
+    "behaviour": {
+      "redialOn": [],
+      "maxRedials": 0
+    },
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Check your balance first to be sure you have enough, then send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    }
+  },
+  "phoneConfig": {
+    "seed": 2,
+    "phoneNumber": "+2348000000001",
+    "serviceCode": "*919#",
+    "network": {
+      "name": "2G-Weak",
+      "networkCode": "GHOST-2GW",
+      "latencyMs": 1200,
+      "jitterMs": 500,
+      "dropProbability": 0.07
+    },
+    "human": {
+      "readingWpm": 120,
+      "keypressSeconds": 1.2
+    }
+  },
+  "target": {
+    "serviceCode": "*919#",
+    "url": "http://127.0.0.1/ussd",
+    "mode": "broken"
+  },
+  "trace": {
+    "personaId": "mama-ngozi",
+    "goal": {
+      "id": "send-5000",
+      "instruction": "Check your balance first to be sure you have enough, then send ₦5,000 to ADA OKAFOR, account 0000000001.",
+      "facts": {
+        "recipientAccount": "0000000001",
+        "recipientName": "ADA OKAFOR",
+        "amount": "5000",
+        "pin": "1234"
+      },
+      "successText": "Sent NGN 5,000"
+    },
+    "seed": 2,
+    "serviceCode": "*919#",
+    "phoneNumber": "+2348000000001",
+    "steps": [
+      {
+        "action": {
+          "kind": "dial"
+        },
+        "thought": null,
+        "decision": null,
+        "record": {
+          "stepIndex": 0,
+          "sessionId": "sid-2-0",
+          "input": "",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 3,
+          "networkMs": 1434,
+          "simulatedReadTypeMs": 0,
+          "elapsedSessionMs": 1437,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 1,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Make I first check my money make I see weda am reach.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 1,
+          "sessionId": "sid-2-0",
+          "input": "1",
+          "screenText": "Your balance is NGN 50,000.\nGREAT NEWS! Get 20% bonus on every recharge this festive season. Open a Target Savings plan today and earn 10% a year. Win a free phone in our weekly draw. Terms apply. Visit any branch. Dial now.\n1. Offers\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 242,
+            "limit": 182,
+            "overLimit": true,
+            "nonGsm7": []
+          },
+          "serverMs": 9,
+          "networkMs": 985,
+          "simulatedReadTypeMs": 7200,
+          "elapsedSessionMs": 9631,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 2,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0"
+        },
+        "thought": "E too long, I no fit read am finish, but my money reach 50,000.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": [
+            "stripped_fence"
+          ]
+        },
+        "record": {
+          "stepIndex": 2,
+          "sessionId": "sid-2-0",
+          "input": "0",
+          "screenText": "Welcome to *919# Bank\n1. Check balance\n2. Send money\n0. Exit",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 60,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1575,
+          "simulatedReadTypeMs": 24200,
+          "elapsedSessionMs": 35411,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 3,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "2"
+        },
+        "thought": "Now I go send the money to Ada.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 3,
+          "sessionId": "sid-2-0",
+          "input": "2",
+          "screenText": "Select bank\n1. First Demo Bank\n2. Second Demo Bank\n3. Third Demo Bank",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 69,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 8,
+          "networkMs": 1199,
+          "simulatedReadTypeMs": 7200,
+          "elapsedSessionMs": 43818,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 4,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "I no know weda Ada dey First Demo Bank o, make I just pick am.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 4,
+          "sessionId": "sid-2-0",
+          "input": "1",
+          "screenText": "Select branch\n1. Lagos Main\n2. Abuja Central\n3. Kano Market\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 67,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1482,
+          "simulatedReadTypeMs": 8200,
+          "elapsedSessionMs": 53505,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 5,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Which one be branch again? Make I just press Lagos Main.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 5,
+          "sessionId": "sid-2-0",
+          "input": "1",
+          "screenText": "Select account type\n1. Savings\n2. Current\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 49,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 4,
+          "networkMs": 1486,
+          "simulatedReadTypeMs": 7700,
+          "elapsedSessionMs": 62695,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 6,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1"
+        },
+        "thought": "Which one be savings or current sef? Make I just press savings.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 6,
+          "sessionId": "sid-2-0",
+          "input": "1",
+          "screenText": "Enter recipient account number (10 digits)\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 50,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 6,
+          "networkMs": 1124,
+          "simulatedReadTypeMs": 5700,
+          "elapsedSessionMs": 69525,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 7,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "0000000001"
+        },
+        "thought": "Make I put Ada account number.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 7,
+          "sessionId": "sid-2-0",
+          "input": "0000000001",
+          "screenText": "Enter amount in naira\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 29,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 4,
+          "networkMs": 1281,
+          "simulatedReadTypeMs": 16000,
+          "elapsedSessionMs": 86810,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 8,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "5000"
+        },
+        "thought": "Make I put the five thousand naira now.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 8,
+          "sessionId": "sid-2-0",
+          "input": "5000",
+          "screenText": "Enter your 4-digit PIN\n0. Back",
+          "replyKind": "CON",
+          "screen": {
+            "encoding": "gsm7",
+            "length": 30,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 5,
+          "networkMs": 1372,
+          "simulatedReadTypeMs": 7800,
+          "elapsedSessionMs": 95987,
+          "replyLate": false,
+          "dropped": false,
+          "wayBack": {
+            "back": true,
+            "exit": false,
+            "offersWayBack": true
+          },
+          "menuDepth": 9,
+          "redialCount": 0,
+          "status": "open"
+        }
+      },
+      {
+        "action": {
+          "kind": "input",
+          "input": "1234"
+        },
+        "thought": "Make I put my PIN make the money go.",
+        "decision": {
+          "llmCalls": 1,
+          "repairs": []
+        },
+        "record": {
+          "stepIndex": 9,
+          "sessionId": "sid-2-0",
+          "input": "1234",
+          "screenText": "",
+          "replyKind": null,
+          "screen": {
+            "encoding": "gsm7",
+            "length": 0,
+            "limit": 182,
+            "overLimit": false,
+            "nonGsm7": []
+          },
+          "serverMs": 0,
+          "networkMs": 1672,
+          "simulatedReadTypeMs": 7800,
+          "elapsedSessionMs": 105459,
+          "replyLate": false,
+          "dropped": true,
+          "wayBack": {
+            "back": false,
+            "exit": false,
+            "offersWayBack": false
+          },
+          "menuDepth": 10,
+          "redialCount": 0,
+          "status": "dropped"
+        }
+      }
+    ],
+    "outcome": "dropped",
+    "goalReached": false,
+    "redials": 0,
+    "llmCalls": 9,
+    "finalThought": null,
+    "decisionFailures": []
+  },
+  "ledgerDebits": [
+    {
+      "phoneNumber": "+2348000000001",
+      "recipientAccount": "0000000001",
+      "amountNaira": 5000,
+      "atMs": 1796319360126,
+      "sessionId": "sid-2-0",
+      "id": "D1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "stepIndex": 1,
+      "sessionId": "sid-2-0",
+      "kind": "over_length",
+      "length": 242,
+      "limit": 182,
+      "encoding": "gsm7",
+      "summary": "step 1 screen 'Your balance is NGN 50,000.' is 242 septets, limit 182"
+    },
+    {
+      "id": "E2",
+      "stepIndex": 3,
+      "sessionId": "sid-2-0",
+      "kind": "no_way_back",
+      "summary": "step 3 screen 'Select bank' offers no 0 or 00"
+    },
+    {
+      "id": "E3",
+      "kind": "deep_menu",
+      "stepIndex": 7,
+      "sessionId": "sid-2-0",
+      "depth": 6,
+      "tolerance": 4,
+      "summary": "reached 6 screens below the first menu, tolerance 4"
+    },
+    {
+      "id": "E4",
+      "kind": "unclear_confirmation",
+      "stepIndex": 8,
+      "sessionId": "sid-2-0",
+      "amountShown": false,
+      "recipientShown": false,
+      "summary": "step 8 asks for the PIN before showing the amount and the recipient"
+    },
+    {
+      "id": "E5",
+      "kind": "goal_not_completed",
+      "stepIndex": 9,
+      "sessionId": "sid-2-0",
+      "outcome": "dropped",
+      "summary": "never saw 'Sent NGN 5,000'; the visit ended as dropped at step 9"
+    }
+  ],
+  "draft": {
+    "personaId": "mama-ngozi",
+    "summary": "Mama Ngozi complains about the frustrating USSD banking experience that dropped her transaction after making her pass through too many confusing steps.",
+    "complaints": [
+      {
+        "id": "C1",
+        "text": "Una message too long o, I no fit read am finish because e pass limit.",
+        "kind": "over_length",
+        "cites": [
+          "E1"
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "When I reach bank selection, zero no dey for me to go back.",
+        "kind": "no_way_back",
+        "cites": [
+          "E2"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The menu too deep, branch and account type dey waste my time inside market.",
+        "kind": "deep_menu",
+        "cites": [
+          "E3"
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "Imagine, una dey ask for PIN before I even see Ada name and amount to confirm.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E4"
+        ]
+      },
+      {
+        "id": "C5",
+        "text": "At the end of the day, my money no even reach Ada, the thing just drop.",
+        "kind": "goal_not_completed",
+        "cites": [
+          "E5"
+        ]
+      }
+    ],
+    "repairs": [
+      "stripped_fence"
+    ],
+    "raw": "```json\n{\n  \"summary\": \"Mama Ngozi complains about the frustrating USSD banking experience that dropped her transaction after making her pass through too many confusing steps.\",\n  \"complaints\": [\n    {\n      \"kind\": \"over_length\",\n      \"text\": \"Una message too long o, I no fit read am finish because e pass limit.\",\n      \"cites\": [\"E1\"]\n    },\n    {\n      \"kind\": \"no_way_back\",\n      \"text\": \"When I reach bank selection, zero no dey for me to go back.\",\n      \"cites\": [\"E2\"]\n    },\n    {\n      \"kind\": \"deep_menu\",\n      \"text\": \"The menu too deep, branch and account type dey waste my time inside market.\",\n      \"cites\": [\"E3\"]\n    },\n    {\n      \"kind\": \"unclear_confirmation\",\n      \"text\": \"Imagine, una dey ask for PIN before I even see Ada name and amount to confirm.\",\n      \"cites\": [\"E4\"]\n    },\n    {\n      \"kind\": \"goal_not_completed\",\n      \"text\": \"At the end of the day, my money no even reach Ada, the thing just drop.\",\n      \"cites\": [\"E5\"]\n    }\n  ]\n}\n```"
+  },
+  "verdicts": [
+    {
+      "complaint": {
+        "id": "C1",
+        "text": "Una message too long o, I no fit read am finish because e pass limit.",
+        "kind": "over_length",
+        "cites": [
+          "E1"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E1",
+          "stepIndex": 1,
+          "sessionId": "sid-2-0",
+          "kind": "over_length",
+          "length": 242,
+          "limit": 182,
+          "encoding": "gsm7",
+          "summary": "step 1 screen 'Your balance is NGN 50,000.' is 242 septets, limit 182"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C2",
+        "text": "When I reach bank selection, zero no dey for me to go back.",
+        "kind": "no_way_back",
+        "cites": [
+          "E2"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E2",
+          "stepIndex": 3,
+          "sessionId": "sid-2-0",
+          "kind": "no_way_back",
+          "summary": "step 3 screen 'Select bank' offers no 0 or 00"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C3",
+        "text": "The menu too deep, branch and account type dey waste my time inside market.",
+        "kind": "deep_menu",
+        "cites": [
+          "E3"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E3",
+          "kind": "deep_menu",
+          "stepIndex": 7,
+          "sessionId": "sid-2-0",
+          "depth": 6,
+          "tolerance": 4,
+          "summary": "reached 6 screens below the first menu, tolerance 4"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C4",
+        "text": "Imagine, una dey ask for PIN before I even see Ada name and amount to confirm.",
+        "kind": "unclear_confirmation",
+        "cites": [
+          "E4"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E4",
+          "kind": "unclear_confirmation",
+          "stepIndex": 8,
+          "sessionId": "sid-2-0",
+          "amountShown": false,
+          "recipientShown": false,
+          "summary": "step 8 asks for the PIN before showing the amount and the recipient"
+        }
+      ]
+    },
+    {
+      "complaint": {
+        "id": "C5",
+        "text": "At the end of the day, my money no even reach Ada, the thing just drop.",
+        "kind": "goal_not_completed",
+        "cites": [
+          "E5"
+        ]
+      },
+      "verdict": "haunting",
+      "rule": 5,
+      "evidence": [
+        {
+          "id": "E5",
+          "kind": "goal_not_completed",
+          "stepIndex": 9,
+          "sessionId": "sid-2-0",
+          "outcome": "dropped",
+          "summary": "never saw 'Sent NGN 5,000'; the visit ended as dropped at step 9"
+        }
+      ]
+    }
+  ],
+  "hauntings": 5,
+  "whispers": 0,
+  "goalReached": false,
+  "outcome": "dropped",
+  "ending": {
+    "kind": "tombstone",
+    "epitaph": "Here lies Mama Ngozi, who tried to send ₦5,000 but lost the line at 'Enter your 4-digit PIN'."
+  }
+}
