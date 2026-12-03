@@ -23,7 +23,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "test:personas": "vitest run --root ../.. packages/callers/src/personas.test.ts"
   },
   "dependencies": {
     "@ghost-callers/protocol": "workspace:*",

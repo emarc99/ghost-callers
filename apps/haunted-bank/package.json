@@ -20,6 +20,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server/main.js",
+    "test": "vitest run --root ../.. apps/haunted-bank",
     "pbt:matrix": "vitest run --root ../.. --mode pbt-matrix apps/haunted-bank/src/matrix.test.ts"
   },
   "dependencies": {
