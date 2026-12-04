@@ -1,0 +1,396 @@
+{
+  "pbtResults": {
+    "1.4 Write property test for the parser's reason": {
+      "status": "passed",
+      "lastRunTimestamp": 1796369072600
+    },
+    "1.5 Write property test for the phone scan": {
+      "status": "passed",
+      "lastRunTimestamp": 1796369283402
+    },
+    "1.8 Write property test for append-and-select": {
+      "status": "passed",
+      "lastRunTimestamp": 1796369344902
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the upload limit to the config and widen `LoadedRun.source`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547648
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367567422
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367870258
+      }
+    ],
+    "1.2 Implement the pure Upload_Parser and phone scan in `apps/web/src/runs/upload.ts`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547702
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367567945
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367871313
+      }
+    ],
+    "1.3 Write the required example tests for the parser in `apps/web/src/runs/upload.test.ts`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547836
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367876943
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368146641
+      }
+    ],
+    "1.6 Implement the browser-only `useFileUpload` hook in `apps/web/src/runs/upload-adapter.ts`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547886
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367877932
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368147631
+      }
+    ],
+    "1.7 Add the pure `appendUploaded` function to `apps/web/src/ReplayTab.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547936
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367878633
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368148390
+      }
+    ],
+    "1.9 Wire upload state and UI into the ReplayTab component in `apps/web/src/ReplayTab.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367547976
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368162970
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368430993
+      }
+    ],
+    "1.10 Add the upload styles as a separate section in `apps/web/src/styles.css`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548015
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368453707
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369115822
+      }
+    ],
+    "1.11 Write the required ReplayTab markup tests for the upload feature in `apps/web/src/ReplayTab.test.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548143
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368454002
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369117061
+      }
+    ],
+    "1.12 Checkpoint: upload feature": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548242
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369375320
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369508256
+      }
+    ],
+    "2.1 Add the speaker grille and the LCD bezel wrapper in `apps/web/src/phone/Phone.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548321
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369514939
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369787081
+      }
+    ],
+    "2.2 Style the chassis, grille, bezel, LCD and keycaps in `apps/web/src/styles.css`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548369
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369515721
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369787976
+      }
+    ],
+    "2.4 Checkpoint: phone polish": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548416
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370466461
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370514304
+      }
+    ],
+    "3.1 Restructure `apps/web/src/Banner.tsx` into the scorecard": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548467
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370521848
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370889994
+      }
+    ],
+    "3.2 Style the scorecard and the endings in `apps/web/src/styles.css`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548507
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370522064
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370890695
+      }
+    ],
+    "3.3 Add the reduced-motion entries to `apps/web/src/styles.css`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548545
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370896768
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796371077808
+      }
+    ],
+    "3.4 Write the required Exorcism Diff markup test in `apps/web/src/Banner.test.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548584
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370897195
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796371077916
+      }
+    ],
+    "3.5 Final verification": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367548634
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796371083663
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796371421025
+      }
+    ],
+    "1.4 Write property test for the parser's reason": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367553785
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796368454138
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369114852
+      }
+    ],
+    "1.5 Write property test for the phone scan": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367554774
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369124056
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369373274
+      }
+    ],
+    "1.8 Write property test for append-and-select": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367555806
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369124680
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369374136
+      }
+    ],
+    "2.3 Write markup and stylesheet tests for the phone polish in `apps/web/src/phone/polish.test.tsx`": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796367556746
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369789248
+      },
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370466062
+      }
+    ],
+    "1. Load Your Own run.json": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796369508375
+      }
+    ],
+    "2. Chassis, speaker grille, bezel, two-colour LCD and keycaps": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796370514437
+      }
+    ],
+    "3. Exorcism Diff scorecard, endings, reduced motion and verification": [
+      {
+        "executionId": "0b9c19cb-b3fe-4ad5-8ae4-c2fb81bd35db",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796371421118
+      }
+    ]
+  }
+}
