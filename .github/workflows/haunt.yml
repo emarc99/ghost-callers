@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GHOST_LLM_MODEL: gemma3:1b
+  GHOST_LLM_MODEL: qwen2.5:3b
 
 jobs:
   verify:
@@ -152,7 +152,7 @@ jobs:
             report="$RUNNER_TEMP/report-broken-$attempt.json"
             code=0
             node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=broken" \
-              --caller mama-ngozi --seed 2 \
+              --caller mama-ngozi --seed 4 \
               --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=broken" \
               --fail-on-haunting --out "$report" || code=$?
 
@@ -210,7 +210,7 @@ jobs:
             report="$RUNNER_TEMP/report-fixed-$attempt.json"
             code=0
             node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=fixed" \
-              --caller mama-ngozi --seed 2 \
+              --caller mama-ngozi --seed 4 \
               --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=fixed" \
               --fail-on-haunting --out "$report" || code=$?
 
