@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PLANTED_BUGS } from "@ghost-callers/haunted-bank/engine";
 import type { RunReport } from "@ghost-callers/report";
@@ -9,6 +10,7 @@ import {
   ReplayTab,
   ThoughtPanel,
   VerdictCards,
+  appendUploaded,
   callerOptions,
   initialSelection,
   resolveSelection,
@@ -214,5 +216,245 @@ describe("ReplayTab report cards", () => {
   it("shows the ending card only on the last Beat, so not before Play", () => {
     const html = render(libraryOf([MAMA_BROKEN]));
     expect(html).not.toContain("tombstone--rise");
+  });
+});
+
+/** The outer markup of the first `<div>` with exactly this class, found by balancing nested divs; "" if absent. */
+const divByClass = (html: string, className: string): string => {
+  const start = html.indexOf(`<div class="${className}"`);
+  if (start < 0) return "";
+  const tag = /<div[\s>]|<\/div>/g;
+  tag.lastIndex = start;
+  let depth = 0;
+  for (let match = tag.exec(html); match !== null; match = tag.exec(html)) {
+    depth += match[0] === "</div>" ? -1 : 1;
+    if (depth === 0) return html.slice(start, tag.lastIndex);
+  }
+  return "";
+};
+
+/**
+ * The Upload_Picker: a label holding only the fixed text and the native file input
+ * (attribute order free). Nothing else sits inside the label, so no file-derived text.
+ */
+const PICKER =
+  /<label class="upload"><span class="upload__label">Load Your Own run\.json<\/span><input(?=[^>]*\stype="file")(?=[^>]*\saccept="\.json,application\/json")[^>]*><\/label>/g;
+
+/** The Upload_Status live region, empty in a static render: no message, no file name, no file value. */
+const EMPTY_STATUS = '<p class="upload__status" role="status" aria-live="polite"></p>';
+
+describe("ReplayTab upload", () => {
+  it("renders the labelled file picker and an empty polite status region inside the replay controls", () => {
+    const html = render(libraryOf([MAMA_BROKEN, MAMA_BROKEN_2]));
+    const controls = divByClass(html, "replay__controls");
+    expect(controls).not.toBe("");
+    expect(controls.match(PICKER)).toHaveLength(1);
+    expect(controls).toContain(EMPTY_STATUS);
+    expect(controls.match(/aria-live="polite"/g)).toHaveLength(1);
+    // One picker on the page, and it is the one in the controls.
+    expect(html.match(PICKER)).toHaveLength(1);
+    expect(html.match(/Load Your Own run\.json/g)).toHaveLength(1);
+    // A fresh page has no uploaded runs.
+    expect(html).not.toContain("· uploaded");
+  });
+
+  it("shows the picker beside No runs loaded. when no runs are loaded", () => {
+    const html = render(libraryOf([], "none"));
+    expect(html).toContain("No runs loaded.");
+    expect(html.match(PICKER)).toHaveLength(1);
+    expect(html).toContain(EMPTY_STATUS);
+    expect(html.indexOf("No runs loaded.")).toBeLessThan(html.search(PICKER));
+    expect(html).not.toContain('aria-label="Brick phone"');
+  });
+
+  it("renders the player for one uploaded run even when the Run_Library source is none", () => {
+    const { uploaded } = appendUploaded([], [], 1, BROKEN);
+    const html = render(libraryOf(uploaded, "none"));
+    expect(html).toContain('aria-label="Brick phone"');
+    expect(html).toContain(">Play<");
+    expect(html).not.toContain("No runs loaded.");
+    expect(divByClass(html, "replay__controls").match(PICKER)).toHaveLength(1);
+  });
+
+  it("appends an upload after the caller's committed run, selects it and labels it · uploaded", () => {
+    const first = appendUploaded([MAMA_BROKEN], [], 1, BROKEN);
+    expect(first.uploaded).toEqual([{ key: "upload:1", source: "upload", report: BROKEN }]);
+    expect(first.selection).toEqual({ mode: "broken", personaId: BROKEN.persona.id, runIndex: 1 });
+    expect(selectedRun([MAMA_BROKEN, ...first.uploaded], first.selection)).toBe(first.uploaded[0]);
+
+    // The static render opens on Broken and the first caller, which owns both runs.
+    const html = render(libraryOf([MAMA_BROKEN, ...first.uploaded]));
+    expect(html).toContain(">Run 1/2<");
+    expect(html).toContain(">Run 2/2 · uploaded<");
+    expect(html).not.toContain(">Run 2/2<");
+  });
+
+  it("appends a duplicate upload as a separate entry with the next key", () => {
+    const first = appendUploaded([MAMA_BROKEN], [], 1, BROKEN);
+    const second = appendUploaded([MAMA_BROKEN], first.uploaded, 2, BROKEN);
+    expect(second.uploaded.map((run) => run.key)).toEqual(["upload:1", "upload:2"]);
+    expect(second.uploaded[0]).toBe(first.uploaded[0]);
+    expect(first.uploaded).toHaveLength(1);
+    expect(second.selection).toEqual({ mode: "broken", personaId: BROKEN.persona.id, runIndex: 2 });
+
+    const html = render(libraryOf([MAMA_BROKEN, ...second.uploaded]));
+    expect(html).toContain(">Run 1/3<");
+    expect(html).toContain(">Run 2/3 · uploaded<");
+    expect(html).toContain(">Run 3/3 · uploaded<");
+  });
+});
+
+describe("appendUploaded property", () => {
+  type Mode = "broken" | "fixed";
+
+  interface PersonaSpec {
+    readonly id: string;
+    readonly name: string;
+    readonly phoneNumber: string;
+  }
+
+  interface RunSpec {
+    readonly persona: PersonaSpec;
+    readonly mode: Mode;
+  }
+
+  /** A phone number inside the Synthetic_Range, built from an integer and zero padding. */
+  const syntheticPhoneArb = fc
+    .integer({ min: 1, max: 99 })
+    .map((n) => `+23480000000${String(n).padStart(2, "0")}`);
+
+  const personaArb: fc.Arbitrary<PersonaSpec> = fc.record({
+    id: fc.stringMatching(/^[a-z][a-z0-9-]{0,9}$/),
+    name: fc.stringMatching(/^[A-Z][a-z]{1,8}$/),
+    phoneNumber: syntheticPhoneArb,
+  });
+
+  const modeArb = fc.constantFrom<Mode>("broken", "fixed");
+
+  /**
+   * Small specs, built into runs inside the property so a counterexample prints no whole report.
+   * Committed runs use 1 to 3 personas; the last generated persona never appears in committed,
+   * so the upload (and earlier uploads) can name a caller that is already there or a new one.
+   */
+  const appendCaseArb = fc
+    .uniqueArray(personaArb, { minLength: 2, maxLength: 4, selector: (p) => p.id })
+    .chain((personas) => {
+      const committedPersonaArb = fc.constantFrom(...personas.slice(0, -1));
+      const anyPersonaArb = fc.constantFrom(...personas);
+      return fc.record({
+        committed: fc.array(
+          fc.record({
+            persona: committedPersonaArb,
+            mode: modeArb,
+            source: fc.constantFrom<"eval" | "fixture">("eval", "fixture"),
+          }),
+          { maxLength: 5 },
+        ),
+        earlier: fc.array(fc.record({ persona: anyPersonaArb, mode: modeArb }), { maxLength: 3 }),
+        upload: fc.record({ persona: anyPersonaArb, mode: modeArb }),
+        /** Counter headroom above earlier uploads + 1, so keys stay unique. */
+        extra: fc.nat({ max: 5 }),
+      });
+    });
+
+  const reportFor = ({ persona, mode }: RunSpec): RunReport =>
+    asCaller(mode === "fixed" ? FIXED : BROKEN, persona.id, persona.name, persona.phoneNumber);
+
+  const lastOf = (runs: readonly LoadedRun[]): LoadedRun => {
+    const run = runs.at(-1);
+    if (run === undefined) throw new Error("expected at least one run");
+    return run;
+  };
+
+  // Feature: web-polish, Property 3: Append-and-select points at the new run without touching committed numbers
+  // **Validates: Requirements 3.1, 3.2, 3.3, 3.6, 3.8, 4.4, 4.5**
+  it("Property 3: appends one upload:<n> run after every earlier run, selects it, and leaves committed runs untouched", () => {
+    const coverage = {
+      presentInCommitted: 0,
+      newPersona: 0,
+      broken: 0,
+      fixed: 0,
+      earlierUploads: 0,
+      laterRunIndex: 0,
+    };
+    fc.assert(
+      fc.property(appendCaseArb, (spec) => {
+        const committed: readonly LoadedRun[] = spec.committed.map((r, i) => ({
+          key: `c${i}-${r.mode}`,
+          source: r.source,
+          report: reportFor(r),
+        }));
+        const earlier: readonly LoadedRun[] = spec.earlier.map((r, i) => ({
+          key: `upload:${i + 1}`,
+          source: "upload",
+          report: reportFor(r),
+        }));
+        const report = reportFor(spec.upload);
+        const mode = spec.upload.mode;
+        const personaId = spec.upload.persona.id;
+        const counter = earlier.length + 1 + spec.extra;
+
+        const committedItems = [...committed];
+        const committedJson = JSON.stringify(committed);
+        const earlierItems = [...earlier];
+        const earlierJson = JSON.stringify(earlier);
+        const before = [...committed, ...earlier];
+        // Position among this caller's runs in this mode, counted without runsFor.
+        const expectedIndex = before.filter(
+          (r) => r.report.target.mode === mode && r.report.persona.id === personaId,
+        ).length;
+
+        const first = appendUploaded(committed, earlier, counter, report);
+
+        // A new list: the earlier uploads by reference, then exactly one new run keyed upload:<n>.
+        expect(first.uploaded).not.toBe(earlier);
+        expect(first.uploaded).not.toBe(committed);
+        expect(first.uploaded).toHaveLength(earlier.length + 1);
+        earlier.forEach((run, i) => expect(first.uploaded[i]).toBe(run));
+        const added = lastOf(first.uploaded);
+        expect(added).toEqual({ key: `upload:${counter}`, source: "upload", report });
+        expect(added.report).toBe(report);
+
+        // In committed ++ uploaded, the new run comes after every committed and earlier uploaded run.
+        const merged = [...committed, ...first.uploaded];
+        expect(merged.indexOf(added)).toBe(before.length);
+        expect(merged.lastIndexOf(added)).toBe(merged.length - 1);
+
+        // The selection resolves to the new run, with the report's mode and persona id and its index.
+        expect(first.selection).toEqual({ mode, personaId, runIndex: expectedIndex });
+        expect(selectedRun(merged, first.selection)).toBe(added);
+
+        // The same report again with n + 1 appends a second, distinct entry and selects it.
+        const second = appendUploaded(committed, first.uploaded, counter + 1, report);
+        expect(second.uploaded).not.toBe(first.uploaded);
+        expect(second.uploaded).toHaveLength(earlier.length + 2);
+        first.uploaded.forEach((run, i) => expect(second.uploaded[i]).toBe(run));
+        const again = lastOf(second.uploaded);
+        expect(again).not.toBe(added);
+        expect(again).toEqual({ key: `upload:${counter + 1}`, source: "upload", report });
+        expect(new Set(second.uploaded.map((r) => r.key)).size).toBe(second.uploaded.length);
+        const merged2 = [...committed, ...second.uploaded];
+        expect(second.selection).toEqual({ mode, personaId, runIndex: expectedIndex + 1 });
+        expect(selectedRun(merged2, second.selection)).toBe(again);
+        expect(first.uploaded).toHaveLength(earlier.length + 1);
+
+        // Committed runs and the input uploads are unchanged in reference and contents.
+        expect(committed).toHaveLength(committedItems.length);
+        committedItems.forEach((run, i) => expect(committed[i]).toBe(run));
+        expect(JSON.stringify(committed)).toBe(committedJson);
+        expect(earlier).toHaveLength(earlierItems.length);
+        earlierItems.forEach((run, i) => expect(earlier[i]).toBe(run));
+        expect(JSON.stringify(earlier)).toBe(earlierJson);
+
+        if (committed.some((r) => r.report.persona.id === personaId)) coverage.presentInCommitted += 1;
+        if (!before.some((r) => r.report.persona.id === personaId)) coverage.newPersona += 1;
+        coverage[mode] += 1;
+        if (earlier.length > 0) coverage.earlierUploads += 1;
+        if (expectedIndex > 0) coverage.laterRunIndex += 1;
+      }),
+      { seed: 919, numRuns: 100 },
+    );
+    // Not vacuous: known and new callers, both modes, earlier uploads, and a run index above 0 all occurred.
+    for (const [name, count] of Object.entries(coverage)) expect(count, name).toBeGreaterThan(0);
   });
 });

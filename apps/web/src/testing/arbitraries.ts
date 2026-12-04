@@ -9,7 +9,9 @@ import { PLANTED_BUGS } from "@ghost-callers/haunted-bank/engine";
 import { UI_CONFIG } from "../config.js";
 import type { PlayerEvent } from "../replay/player.js";
 import type { RunFacts } from "../runs/stats.js";
+import { KNOWN_FIELD_NAMES } from "../runs/upload.js";
 import type { PbtProperty, PbtResults } from "../runs/validate.js";
+import { plantedPhone, plantedSecret } from "./planted.js";
 
 // Shared fast-check generators for apps/web tests. Test-only: never imported by runtime source.
 // Later tasks extend this file.
@@ -233,3 +235,249 @@ export const pinRunArb: fc.Arbitrary<RunReport> = fc
     };
     return { ...base, trace, evidence: base.evidence.map(spliceEvidence), verdicts };
   });
+
+// ---------------------------------------------------------------------------
+// Upload_Parser generators (web-polish Properties 1 and 2).
+//
+// Planted values come only from `planted.ts`, which builds them from fragments at runtime, so this
+// file holds no out-of-range number and no key-shaped string as a literal.
+
+/** An in-range synthetic number, +2348000000001 to +2348000000099: a near miss the phone scan must let through. */
+const syntheticPhoneArb: fc.Arbitrary<string> = fc
+  .integer({ min: 1, max: 99 })
+  .map((n) => "+234" + "80000000" + String(n).padStart(2, "0"));
+
+/** One value to plant: `plantedPhone()`, `plantedSecret()` or an in-range synthetic number. */
+const plantedValueArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constant(plantedPhone()),
+  fc.constant(plantedSecret()),
+  syntheticPhoneArb,
+);
+
+/**
+ * A short random string with one planted value spliced in. Each side of the planted value gets a
+ * space or nothing, so a letter or digit straight after a planted phone sometimes stops it matching
+ * `UPLOAD_PHONE_PATTERN` (its trailing `\b` fails).
+ */
+const plantedStringArb: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.string({ maxLength: 6 }),
+    fc.constantFrom("", " "),
+    plantedValueArb,
+    fc.constantFrom("", " "),
+    fc.string({ maxLength: 6 }),
+  )
+  .map((parts) => parts.join(""));
+
+/** A string value: plain random text, or a string with a planted value spliced in. */
+const jsonStringArb: fc.Arbitrary<string> = fc.oneof(fc.string({ maxLength: 8 }), plantedStringArb);
+
+/**
+ * An object key: a Known_Field_Name (kept verbatim in a Field_Path), a random string, or a string
+ * with a planted value spliced in (both of the latter become `*` in a Field_Path).
+ */
+const jsonKeyArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom(...KNOWN_FIELD_NAMES),
+  fc.string({ maxLength: 6 }),
+  plantedStringArb,
+);
+
+/** A finite number. `-0` becomes `0`, because JSON has no negative zero. */
+const jsonNumberArb: fc.Arbitrary<number> = fc.oneof(
+  fc.integer(),
+  fc.double({ noNaN: true, noDefaultInfinity: true }).map((n) => (Object.is(n, -0) ? 0 : n)),
+);
+
+type PlantedJsonTree = {
+  value: unknown;
+  leaf: unknown;
+  array: unknown[];
+  object: Record<string, unknown>;
+};
+
+const plantedJsonTree = fc.letrec<PlantedJsonTree>((tie) => ({
+  value: fc.oneof(
+    { maxDepth: 4, depthSize: "small", withCrossShrink: true },
+    tie("leaf"),
+    tie("array"),
+    tie("object"),
+  ),
+  leaf: fc.oneof(
+    { weight: 3, arbitrary: jsonStringArb },
+    { weight: 1, arbitrary: jsonNumberArb },
+    { weight: 1, arbitrary: fc.boolean() },
+    { weight: 1, arbitrary: fc.constant(null) },
+  ),
+  array: fc.array(tie("value"), { maxLength: 4 }),
+  object: fc.dictionary(jsonKeyArb, tie("value"), { maxKeys: 4, noNullPrototype: true }),
+}));
+
+/**
+ * The planted JSON-value generator, shared by web-polish Property 1 (`parseRunFile`) and Property 2
+ * (`scanForPhone`). It yields JSON-serialisable values (objects, arrays, strings, finite numbers,
+ * booleans, null) nested up to 4 levels deep. `plantedPhone()`, `plantedSecret()` and in-range
+ * synthetic numbers are spliced into random string values and random object keys, sometimes with a
+ * letter or digit right after a phone so it no longer matches. Object keys mix Known_Field_Names,
+ * random strings and planted strings, so a Field_Path can hold verbatim names, `*` and array indices.
+ * Objects have the normal prototype, so `JSON.parse(JSON.stringify(value))` equals `value`.
+ */
+export const plantedJsonArb: fc.Arbitrary<unknown> = plantedJsonTree.value;
+
+/**
+ * A Run_Shaped object (it has `schemaVersion` and `trace` keys) whose fields are planted JSON, so
+ * the Run_Validator almost always rejects it.
+ */
+const runShapedJsonArb: fc.Arbitrary<Record<string, unknown>> = fc
+  .record({
+    schemaVersion: fc.oneof(fc.constant(1), plantedJsonArb),
+    trace: plantedJsonArb,
+    rest: fc.dictionary(jsonKeyArb, plantedJsonArb, { maxKeys: 4, noNullPrototype: true }),
+  })
+  .map(({ schemaVersion, trace, rest }) => ({ ...rest, schemaVersion, trace }));
+
+const BROKEN_FIXTURE_TEXT = readFileSync(BROKEN_FIXTURE_PATH, "utf8");
+
+type JsonPath = readonly (string | number)[];
+type JsonContainer = Record<string | number, unknown>;
+
+const isJsonObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Every node below `root` with its path, parents before children, in document order. */
+function nodesBelow(root: unknown, path: JsonPath = []): { readonly path: JsonPath; readonly node: unknown }[] {
+  const children: [string | number, unknown][] = Array.isArray(root)
+    ? root.map((item: unknown, i): [number, unknown] => [i, item])
+    : isJsonObject(root)
+      ? Object.entries(root)
+      : [];
+  return children.flatMap(([segment, node]) => {
+    const childPath = [...path, segment];
+    return [{ path: childPath, node }, ...nodesBelow(node, childPath)];
+  });
+}
+
+const FIXTURE_NODES = nodesBelow(JSON.parse(BROKEN_FIXTURE_TEXT));
+const FIXTURE_NODE_PATHS: readonly JsonPath[] = FIXTURE_NODES.map(({ path }) => path);
+const FIXTURE_STRING_PATHS: readonly JsonPath[] = FIXTURE_NODES.filter(({ node }) => typeof node === "string").map(
+  ({ path }) => path,
+);
+const FIXTURE_OBJECT_PATHS: readonly JsonPath[] = [
+  [],
+  ...FIXTURE_NODES.filter(({ node }) => isJsonObject(node)).map(({ path }) => path),
+];
+
+/** A fresh parse of the broken fixture with the node at `path` (the root for `[]`) replaced by `replace(node)`. */
+function fixtureWithNode(path: JsonPath, replace: (node: unknown) => unknown): unknown {
+  const root: unknown = JSON.parse(BROKEN_FIXTURE_TEXT);
+  const last = path.at(-1);
+  if (last === undefined) return replace(root);
+  let parent = root as JsonContainer;
+  for (const segment of path.slice(0, -1)) parent = parent[segment] as JsonContainer;
+  parent[last] = replace(parent[last]);
+  return root;
+}
+
+/**
+ * The broken fixture with a planted value spliced, a space on each side, into one random string
+ * value. Most strings are only type-checked, so a planted phone usually reaches the phone scan; a
+ * string the Run_Validator checks by value (such as `persona.phoneNumber` or `target.mode`) fails
+ * validation first.
+ */
+const fixtureStringSpliceArb: fc.Arbitrary<unknown> = fc
+  .record({ slot: fc.constantFrom(...FIXTURE_STRING_PATHS), planted: plantedValueArb, at: fc.nat() })
+  .map(({ slot, planted, at }) =>
+    fixtureWithNode(slot, (node) => {
+      const text = String(node);
+      const i = at % (text.length + 1);
+      return `${text.slice(0, i)} ${planted} ${text.slice(i)}`;
+    }),
+  );
+
+/**
+ * The broken fixture with one extra key (a planted string) holding a string value, inserted at a
+ * random position in one random object. A string value keeps `trace.goal.facts` valid, and the
+ * Run_Validator ignores unknown keys elsewhere, so the run still passes validation.
+ */
+const fixtureKeySpliceArb: fc.Arbitrary<unknown> = fc
+  .record({
+    slot: fc.constantFrom(...FIXTURE_OBJECT_PATHS),
+    key: plantedStringArb,
+    value: jsonStringArb,
+    at: fc.nat(),
+  })
+  .map(({ slot, key, value, at }) =>
+    fixtureWithNode(slot, (node) => {
+      const entries = Object.entries(node as Record<string, unknown>);
+      return Object.fromEntries(entries.toSpliced(at % (entries.length + 1), 0, [key, value]));
+    }),
+  );
+
+/** The broken fixture with one random node replaced by a planted JSON value. Usually breaks a checked field. */
+const fixtureNodeReplaceArb: fc.Arbitrary<unknown> = fc
+  .record({ slot: fc.constantFrom(...FIXTURE_NODE_PATHS), value: plantedJsonArb })
+  .map(({ slot, value }) => fixtureWithNode(slot, () => value));
+
+const jsonText = (value: unknown): string => JSON.stringify(value);
+
+/**
+ * Text that is (almost always) not valid JSON and usually carries a planted value where a
+ * `JSON.parse` error message would quote it: a bare planted string, an object left open, trailing
+ * text after a JSON value, or a run file with a planted value cut short.
+ */
+const notJsonTextArb: fc.Arbitrary<string> = fc.oneof(
+  plantedStringArb,
+  plantedJsonArb.map((value) => `{${jsonText(value)}`),
+  fc.tuple(plantedJsonArb, plantedStringArb).map(([value, tail]) => `${jsonText(value)} ${tail}`),
+  fc.tuple(fixtureStringSpliceArb, fc.nat()).map(([run, cut]) => {
+    const text = jsonText(run);
+    return text.slice(0, cut % text.length);
+  }),
+);
+
+/** File text for the Upload_Parser, weighted so every check gets to decide some cases. */
+const uploadTextArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 2, arbitrary: notJsonTextArb },
+  { weight: 1, arbitrary: plantedJsonArb.map(jsonText) }, // valid JSON, almost never Run_Shaped
+  { weight: 1, arbitrary: runShapedJsonArb.map(jsonText) }, // Run_Shaped, fails the Run_Validator
+  { weight: 1, arbitrary: fixtureNodeReplaceArb.map(jsonText) }, // a committed run with one node replaced
+  { weight: 2, arbitrary: fixtureStringSpliceArb.map(jsonText) }, // a planted value in a string value
+  { weight: 1, arbitrary: fixtureKeySpliceArb.map(jsonText) }, // a planted value in an object key
+  { weight: 1, arbitrary: fc.constant(BROKEN_FIXTURE_TEXT) }, // the committed run, unmodified
+);
+
+/** What the Upload_Adapter hands the Upload_Parser: the file text and the file size in bytes. */
+export interface UploadFileCase {
+  readonly text: string;
+  readonly size: number;
+}
+
+const MAX_UPLOAD_BYTES = UI_CONFIG.upload.maxBytes;
+
+const byteLength = (text: string): number => new TextEncoder().encode(text).byteLength;
+
+/**
+ * Upload_Parser inputs for web-polish Property 1, mixed so every Upload_Reason occurs: non-JSON text
+ * (often holding a planted value), planted JSON that is not a run, Run_Shaped values that fail the
+ * Run_Validator, the committed broken fixture with a node replaced or a planted value spliced into a
+ * string value or an object key, and the unmodified fixture. About 1 case in 10 has a size above
+ * `UI_CONFIG.upload.maxBytes`. The rest use the text's real byte size or any size from 0 up to and
+ * including the limit, since the parser trusts the size it is given.
+ */
+export const uploadFileArb: fc.Arbitrary<UploadFileCase> = fc.oneof(
+  {
+    weight: 1,
+    arbitrary: fc.record({
+      text: uploadTextArb,
+      size: fc.integer({ min: MAX_UPLOAD_BYTES + 1, max: 8 * MAX_UPLOAD_BYTES }),
+    }),
+  },
+  {
+    weight: 9,
+    arbitrary: fc
+      .record({
+        text: uploadTextArb,
+        size: fc.option(fc.integer({ min: 0, max: MAX_UPLOAD_BYTES }), { nil: undefined, freq: 2 }),
+      })
+      .map(({ text, size }): UploadFileCase => ({ text, size: size ?? byteLength(text) })),
+  },
+);
