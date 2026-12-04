@@ -7,7 +7,8 @@ import { looksLikeRun, validatePbtResults, validateRunReport } from "./validate.
 export interface LoadedRun {
   /** The glob path, e.g. "../../../../eval/runs/2026-12-05/broken-musa-1.json". */
   readonly key: string;
-  readonly source: "eval" | "fixture";
+  /** The loader assigns only "eval" or "fixture"; "upload" comes from the Replay tab's uploads. */
+  readonly source: "eval" | "fixture" | "upload";
   /** `target.mode` is "broken" or "fixed" (validated). */
   readonly report: RunReport;
 }

@@ -17,6 +17,8 @@ import { beatDurationMs, buildTimeline } from "./replay/timeline.js";
 import type { Beat } from "./replay/timeline.js";
 import type { LoadedRun, RunLibrary } from "./runs/load.js";
 import type { MatrixView } from "./runs/stats.js";
+import { useFileUpload } from "./runs/upload-adapter.js";
+import type { UseFileUpload } from "./runs/upload-adapter.js";
 
 export type ReplayMode = "broken" | "fixed";
 
@@ -96,6 +98,35 @@ export function selectedRun(runs: readonly LoadedRun[], selection: ReplaySelecti
   return runsFor(runs, selection.mode, selection.personaId)[selection.runIndex] ?? null;
 }
 
+export interface AppendUploadedResult {
+  /** The earlier uploaded runs followed by the new one. */
+  readonly uploaded: readonly LoadedRun[];
+  /** Points at the new run in `[...committed, ...uploaded]`. */
+  readonly selection: ReplaySelection;
+}
+
+/**
+ * Appends one Uploaded_Run after every committed and earlier uploaded run and
+ * returns the selection that points at it. `counter` is the Upload_Counter
+ * value AFTER it grows by 1 for this upload, so the key is `upload:${counter}`
+ * and the first key in a page session is `upload:1`. Pure: no state, no clock;
+ * `committed` and `uploaded` are never mutated, and `committed` is not returned.
+ */
+export function appendUploaded(
+  committed: readonly LoadedRun[],
+  uploaded: readonly LoadedRun[],
+  counter: number,
+  report: RunReport,
+): AppendUploadedResult {
+  const run: LoadedRun = { key: `upload:${counter}`, source: "upload", report };
+  const nextUploaded = [...uploaded, run];
+  const merged = [...committed, ...nextUploaded];
+  const mode = modeOf(run);
+  const personaId = report.persona.id;
+  const runIndex = runsFor(merged, mode, personaId).indexOf(run);
+  return { uploaded: nextUploaded, selection: resolveSelection(merged, { mode, personaId, runIndex }) };
+}
+
 const EMPTY_TIMELINE: readonly Beat[] = [];
 
 const MODE_LABELS: Readonly<Record<ReplayMode, string>> = { broken: "Broken", fixed: "Fixed" };
@@ -110,7 +141,16 @@ export interface ReplayTabProps {
 
 export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
   const { engine, withGesture } = useSound();
-  const runs = library.runs;
+  // Uploaded_Runs and the Upload_Counter live in React state for the page session only:
+  // nothing is written to Web Storage, IndexedDB, cookies or the network.
+  const [uploaded, setUploaded] = useState<readonly LoadedRun[]>([]);
+  const [uploadCounter, setUploadCounter] = useState(0);
+  // The same two values, updated synchronously by acceptUpload. A second upload that lands
+  // before React re-renders (or before the adapter picks up the new callback) still
+  // appends after the first one instead of reading a stale closure.
+  const latestUpload = useRef({ uploaded, counter: uploadCounter });
+  // The player sees committed runs first, then uploads. The banner and matrix never see uploads.
+  const runs = useMemo(() => [...library.runs, ...uploaded], [library.runs, uploaded]);
   const [wanted, setWanted] = useState<ReplaySelection>(() => initialSelection(runs));
   const selection = useMemo(() => resolveSelection(runs, wanted), [runs, wanted]);
   const run = useMemo(() => selectedRun(runs, selection), [runs, selection]);
@@ -138,6 +178,27 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
       length: nextRun === null ? 0 : buildTimeline(nextRun.report.trace, nextRun.report.target.serviceCode).length,
     });
   }
+
+  // Runs only for a file the Upload_Parser accepted; a rejected file never reaches here,
+  // so it leaves the runs, the Upload_Counter, the selection and the player unchanged.
+  function acceptUpload(accepted: RunReport): void {
+    const counter = latestUpload.current.counter + 1;
+    const result = appendUploaded(library.runs, latestUpload.current.uploaded, counter, accepted);
+    latestUpload.current = { uploaded: result.uploaded, counter };
+    const nextRun = selectedRun([...library.runs, ...result.uploaded], result.selection);
+    engine.stopAll();
+    previous.current = null;
+    setUploaded(result.uploaded);
+    setUploadCounter(counter);
+    setWanted(result.selection);
+    // Back to before the first Beat, exactly as a selector change does.
+    dispatch({
+      type: "load",
+      length: nextRun === null ? 0 : buildTimeline(nextRun.report.trace, nextRun.report.target.serviceCode).length,
+    });
+  }
+
+  const upload = useFileUpload(acceptUpload);
 
   // The only replay timer: one timeout per Beat while playing.
   useEffect(() => {
@@ -171,18 +232,21 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
     [report],
   );
 
-  if (library.source === "none" || runs.length === 0) {
+  // One Uploaded_Run is enough to show the player, even when the Run_Library source is none.
+  if (runs.length === 0) {
     return (
       <div className="replay">
         <NoRunsNotice />
+        <UploadControl upload={upload} />
         <PbtMatrix view={matrix} />
       </div>
     );
   }
 
   const callers = callerOptions(runs, selection.mode);
-  const current = callers.find((c) => c.personaId === selection.personaId);
-  const runCount = current?.runCount ?? 0;
+  // The selected caller's runs in the selected mode, committed first, then uploads.
+  const modeRuns = runsFor(runs, selection.mode, selection.personaId);
+  const runCount = modeRuns.length;
   const playing = player.status === "playing";
   const lastBeat = player.cursor >= player.length - 1;
   const lang = report?.persona.voice.languages[0];
@@ -199,7 +263,11 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
 
   return (
     <div className="replay">
-      <div className="replay__controls">
+      {/* The Replay_Controls row doubles as the Drop_Zone for one run.json. */}
+      <div
+        className={upload.dragActive ? "replay__controls is-drop-active" : "replay__controls"}
+        {...upload.dropZoneProps}
+      >
         <div className="replay__group" role="group" aria-label="Bank mode">
           {(["broken", "fixed"] as const).map((mode) => (
             <button
@@ -237,9 +305,9 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
               value={selection.runIndex}
               onChange={(event) => change(selectRun(runs, selection, Number(event.target.value)))}
             >
-              {Array.from({ length: runCount }, (_, i) => (
+              {modeRuns.map((modeRun, i) => (
                 <option key={i} value={i}>
-                  {`Run ${i + 1}/${runCount}`}
+                  {modeRun.source === "upload" ? `Run ${i + 1}/${runCount} · uploaded` : `Run ${i + 1}/${runCount}`}
                 </option>
               ))}
             </select>
@@ -269,6 +337,8 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
             </div>
           </>
         )}
+
+        <UploadControl upload={upload} />
       </div>
 
       {report === null || frame === null || layout === null ? (
@@ -299,6 +369,30 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
 
       <PbtMatrix view={matrix} />
     </div>
+  );
+}
+
+interface UploadControlProps {
+  readonly upload: UseFileUpload;
+}
+
+/**
+ * The Upload_Picker (a visible label around the native file input) and the
+ * Upload_Status live region. The status paragraph is always rendered, empty
+ * while idle, so the live region exists before the first message. Its text is
+ * fixed by the adapter and never holds a file name or a value from the file.
+ */
+function UploadControl({ upload }: UploadControlProps) {
+  return (
+    <>
+      <label className="upload">
+        <span className="upload__label">Load Your Own run.json</span>
+        <input className="upload__input" {...upload.inputProps} />
+      </label>
+      <p className="upload__status" role="status" aria-live="polite">
+        {upload.status.message}
+      </p>
+    </>
   );
 }
 

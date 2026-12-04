@@ -16,12 +16,37 @@
   --key-lit: #f2d16b;
   --link: #0b4f9c;
 
+  /*
+   * Scorecard accents and ending faces, all Page_Chrome. Their pairs and ratios are
+   * recorded beside the rules that use them.
+   */
+  --accent-broken: #a3152a;
+  --accent-fixed: #0b6b3a;
+  --stone-face: #2e302c;
+  --rest-bg: #e6f2e9;
+  --rest-ink: #0a4d2a;
+
+  /*
+   * Decorative shades for the chassis bevel, the LCD bezel and its scanlines, the speaker
+   * grille, the keycap edges and the tombstone's carved bevel. They carry no text and no
+   * meaning, so they are exempt from the 3:1 non-text contrast rule. Never use them inside
+   * the LCD.
+   */
+  --chassis-bevel-hi: #5c6259;
+  --chassis-bevel-lo: #1f221e;
+  --bezel-bg: #1c1f1b;
+  --bezel-line: #272b26;
+  --grille-dot: #151714;
+  --key-edge-hi: #f7f6f2;
+  --key-edge-lo: #b3b0a8;
+
   --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans", sans-serif;
 
   --fade-ms: 1200ms;
   --rise-ms: 900ms;
   --beat-ms: 1000ms;
+  --press-ms: 120ms;
 }
 
 *,
@@ -102,7 +127,6 @@ body {
   position: relative;
   background: var(--lcd-bg);
   color: var(--lcd-ink);
-  border: 3px solid var(--chassis-edge);
   border-radius: 0.5rem;
   padding: 0.5rem;
   white-space: pre;
@@ -198,6 +222,97 @@ body {
   padding-left: 1.25rem;
 }
 
+/*
+ * Exorcism Diff scorecard: one Mode_Panel per Bank_Mode, side by side, stacked below 40rem.
+ * The BROKEN and FIXED text labels carry the meaning; the accent bar only supports them.
+ * The panels sit on the #d8d6cf banner face, so each boundary is checked against both sides.
+ * Stat_Tile value and caption: #1d1d1b on the #f2f0ea panel face is 14.82:1 (L 0.0122 vs
+ * 0.8714), above the 4.5:1 WCAG AA minimum for normal text.
+ * Panel border: #262925 on the #f2f0ea face is 12.92:1 (L 0.0213 vs 0.8714) and 10.12:1 on
+ * the #d8d6cf banner (L 0.6720), above the 3:1 minimum for a boundary.
+ * Broken accent bar: #a3152a on #f2f0ea is 6.83:1 (L 0.0849 vs 0.8714) and 5.35:1 on #d8d6cf.
+ * Fixed accent bar: #0b6b3a on #f2f0ea is 5.80:1 (L 0.1089 vs 0.8714) and 4.54:1 on #d8d6cf.
+ * Both bars are above the 3:1 minimum for a boundary that carries meaning.
+ */
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.mode-panel {
+  min-width: 0;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 2px solid var(--chassis-edge);
+  border-left-width: 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--page-bg);
+  color: var(--page-ink);
+}
+
+.mode-panel--broken {
+  border-left-color: var(--accent-broken);
+}
+
+.mode-panel--fixed {
+  border-left-color: var(--accent-fixed);
+}
+
+.mode-panel__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mode-panel__label {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Two rows of two tiles, so a long value such as "not measured" keeps room to wrap */
+.mode-panel__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.stat-tile__caption {
+  color: var(--page-ink);
+  font-size: 0.8rem;
+}
+
+.stat-tile__value {
+  margin: 0;
+  color: var(--page-ink);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mode-panel__note {
+  margin: 0.5rem 0 0;
+  color: var(--page-ink);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .scorecard {
+    grid-template-columns: 1fr;
+  }
+}
+
 .matrix {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
@@ -270,6 +385,22 @@ body {
   .lcd__drain {
     transition: none;
   }
+
+  /*
+   * The base .lcd__drain and .key rules sit later in this sheet with the same one-class
+   * specificity, so they would win over the plain selectors here. The keypad and track
+   * parents raise these entries above them: the drain jumps to its new width, and a lit or
+   * pressed key shows its sunk face and glow at once.
+   */
+  .pulse__track .lcd__drain {
+    transition: none;
+  }
+
+  .keypad .key,
+  .keypad .key--lit,
+  .keypad .key:active {
+    transition: none;
+  }
 }
 
 /* Mute toggle */
@@ -306,15 +437,78 @@ body {
 }
 
 /* Phone: chassis layout, LCD contents, keypad */
+
+/*
+ * Matte slate casing, CSS only: a bevelled border (light top and left, dark bottom and
+ * right), a hairline outer edge, a drop shadow onto the page and a soft inset highlight
+ * and lowlight. No gloss, logo, brand text or device silhouette.
+ * The 0.75rem side padding leaves room for the bezel ring while the LCD text keeps its
+ * full 13rem line width (15.125rem content - 2 x 0.5rem bezel - 2 x 0.5rem LCD padding).
+ */
 .chassis {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding-inline: 0.75rem;
+  background: var(--chassis-bg);
+  border-color: var(--chassis-bevel-hi) var(--chassis-bevel-lo) var(--chassis-bevel-lo)
+    var(--chassis-bevel-hi);
+  box-shadow:
+    0 0 0 1px var(--chassis-edge),
+    0 0.75rem 1.25rem -0.5rem var(--chassis-edge),
+    inset 0 0.35rem 0.6rem -0.3rem var(--chassis-bevel-hi),
+    inset 0 -0.6rem 0.9rem -0.3rem var(--chassis-bevel-lo);
 }
 
+/* Speaker grille: two rows of round holes from one tiled gradient, no image file */
+.speaker-grille {
+  height: 0.8rem;
+  background-image: radial-gradient(circle, var(--grille-dot) 0 40%, transparent 42%);
+  background-size: 0.4rem 0.4rem;
+  background-repeat: space;
+}
+
+/*
+ * Recessed bezel around the LCD, drawn outside .lcd: a dark frame sunk with a shadow
+ * under the upper rim and a light lower lip. Its ::before draws faint horizontal
+ * scanlines across the bezel only. The .lcd stacks above that layer (z-index 1 over 0,
+ * isolated here) and its opaque flat --lcd-bg covers the lines, so nothing translucent
+ * is ever drawn over the screen.
+ */
+.lcd-bezel {
+  position: relative;
+  isolation: isolate;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: var(--bezel-bg);
+  box-shadow:
+    inset 0 0.2rem 0.4rem var(--grille-dot),
+    inset 0 -1px 0 var(--chassis-bevel-hi),
+    0 -1px 0 var(--chassis-bevel-lo),
+    0 1px 0 var(--chassis-bevel-hi);
+}
+
+.lcd-bezel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, var(--bezel-line) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+/*
+ * The screen stays flat in two colours: --lcd-ink #0f380f on --lcd-bg #9bbc0f is 6.02:1
+ * (L 0.0296 vs 0.4297), above the 4.5:1 WCAG AA minimum for normal text. .lcd and every
+ * element inside it use only these two colours, with no gradient, shadow, opacity below 1,
+ * blend mode, filter, background image or scanline.
+ */
 .lcd {
   --lcd-width: 13rem;
   --lcd-leading: 1.1;
+  position: relative;
+  z-index: 1;
 }
 
 .lcd__ink {
@@ -366,6 +560,14 @@ body {
   white-space: pre;
 }
 
+/*
+ * Exorcised_Stamp: the two LCD colours inverted, with no third colour. --lcd-bg #9bbc0f
+ * text on an --lcd-ink #0f380f face is 6.02:1 (L 0.4297 vs 0.0296), above the 4.5:1 WCAG AA
+ * minimum for normal text, and the ink block stands out from the screen at the same 6.02:1.
+ * The ink border merges into the ink face, so it widens the stamp into a heavier block.
+ * With the 0.03em letter-spacing a full line of --lcd-chars stamp characters takes 90% of
+ * the 13rem screen width, so it still fits beside the padding and the border (about 7%).
+ */
 .lcd__stamp {
   position: absolute;
   top: 25%;
@@ -373,9 +575,10 @@ body {
   right: 0;
   padding: 0.25rem;
   border: 3px double var(--lcd-ink);
-  background: var(--lcd-bg);
-  color: var(--lcd-ink);
+  background: var(--lcd-ink);
+  color: var(--lcd-bg);
   font-size: 0.85em;
+  letter-spacing: 0.03em;
   text-align: center;
   transform: rotate(-4deg);
 }
@@ -449,6 +652,12 @@ body {
   gap: 0.5rem;
 }
 
+/*
+ * Raised keycap, CSS only: a lighter top edge and a darker bottom edge (decorative inset
+ * shades) and a thin drop onto the chassis.
+ * Key ink on the resting face: #1d1d1b on #d8d6cf is 11.61:1 (L 0.0122 vs 0.6720), above
+ * the 4.5:1 WCAG AA minimum for normal text.
+ */
 .key {
   font: inherit;
   min-height: 2.5rem;
@@ -457,6 +666,13 @@ body {
   background: var(--key-bg);
   color: var(--key-ink);
   cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 var(--key-edge-hi),
+    inset 0 -3px 0 var(--key-edge-lo),
+    0 2px 0 var(--chassis-bevel-lo);
+  transition:
+    box-shadow var(--press-ms),
+    transform var(--press-ms);
 }
 
 .key:disabled {
@@ -464,11 +680,26 @@ body {
   color: var(--key-ink);
 }
 
-.key--lit {
+/*
+ * Pressed key, from the replay (key--lit) or a tap (:active): the cap sinks 1px, its face
+ * goes inset and a --key-lit glow ring surrounds it.
+ * Key ink on the lit face: #1d1d1b on #f2d16b is 11.34:1 (L 0.0122 vs 0.6554), above the
+ * 4.5:1 WCAG AA minimum for normal text.
+ */
+.key--lit,
+.key:active {
   background: var(--key-lit);
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px var(--key-edge-lo),
+    0 0 0 2px var(--key-lit),
+    0 0 0.6rem 0.1rem var(--key-lit);
 }
 
+/*
+ * Focus ring on the chassis: #f2d16b on #3b3f3a is 7.21:1 (L 0.6554 vs 0.0479), above the
+ * 3:1 minimum for a focus indicator.
+ */
 .key:focus-visible {
   outline: 3px solid var(--key-lit);
   outline-offset: 2px;
@@ -585,10 +816,25 @@ body {
   margin: 0;
 }
 
+/*
+ * Tombstone_Card: a dark granite face with a carved bevel (light top and left edge, dark
+ * bottom and right edge, an inset lip and a drop onto the page), all decorative shades.
+ * Epitaph: #f2f0ea on #2e302c is 11.70:1 (L 0.8714 vs 0.0288), above the 7:1 target for
+ * crisp dramatic contrast. The stone face stands out from the #f2f0ea page at the same 11.70:1.
+ */
 .tombstone {
+  padding: 1.4rem 1.25rem 1.1rem;
+  border-width: 3px;
+  border-color: var(--chassis-bevel-hi) var(--chassis-bevel-lo) var(--chassis-bevel-lo)
+    var(--chassis-bevel-hi);
   border-radius: 4rem 4rem 0.5rem 0.5rem;
   text-align: center;
-  background: #c9c7c0;
+  background: var(--stone-face);
+  color: var(--page-bg);
+  box-shadow:
+    inset 0 3px 0 var(--chassis-bevel-hi),
+    inset 0 -4px 0 var(--chassis-bevel-lo),
+    0 0.6rem 1rem -0.4rem var(--chassis-edge);
 }
 
 .tombstone__epitaph {
@@ -670,13 +916,30 @@ body {
   font-weight: 600;
 }
 
+/*
+ * Exorcised_Card: a pale emerald face with a thick emerald accent bar on the left.
+ * Stamp line: #1d1d1b on #e6f2e9 is 14.67:1 (L 0.0122 vs 0.8621), above the 7:1 target for
+ * crisp dramatic contrast.
+ * Rest line: #0a4d2a on #e6f2e9 is 8.65:1 (L 0.0554 vs 0.8621), above the 4.5:1 WCAG AA
+ * minimum for normal text.
+ * Accent bar: #0b6b3a on the #e6f2e9 face is 5.74:1 (L 0.1089 vs 0.8621) and 5.80:1 on the
+ * #f2f0ea page, above the 3:1 minimum for a boundary.
+ */
 .card--rest {
-  background: var(--page-bg);
+  border-left-width: 8px;
+  border-left-color: var(--accent-fixed);
+  background: var(--rest-bg);
 }
 
 .card__stamp {
+  color: var(--page-ink);
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.card__rest {
+  color: var(--rest-ink);
 }
 
 .report {
@@ -752,4 +1015,92 @@ body {
   min-height: 1.45em;
   margin: 0.2rem 0 0;
   font-weight: 600;
+}
+
+/* Upload: Load Your Own run.json */
+
+/*
+ * Upload_Picker: a button-like label in the controls row, in the look of .replay__button.
+ * The native file input stays visible and keyboard-focusable inside it.
+ * Label and file-name text: #1d1d1b on #d8d6cf is 11.61:1 (L 0.0122 vs 0.6720), above
+ * the 4.5:1 WCAG AA minimum for normal text.
+ */
+.upload {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  padding: 0.3rem 0.4rem 0.3rem 0.8rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.5rem;
+  background: var(--key-bg);
+  color: var(--key-ink);
+  cursor: pointer;
+}
+
+/* Empty state: a little room below the "No runs loaded." notice */
+.replay > .upload {
+  margin-top: 0.35rem;
+}
+
+.upload__label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.upload__input {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+/*
+ * The browse button inside the input: #1d1d1b on #f2f0ea is 14.82:1 (L 0.0122 vs 0.8714).
+ * Its #262925 border on the #d8d6cf label face is 10.12:1 (L 0.0213 vs 0.6720), above 3:1.
+ */
+.upload__input::file-selector-button {
+  margin-right: 0.5rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--chassis-edge);
+  border-radius: 0.4rem;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/*
+ * Focus ring: #0b4f9c on the #d8d6cf label face is 5.53:1 (L 0.0806 vs 0.6720), above the
+ * 3:1 minimum for a focus indicator. The 1px offset keeps the ring inside the label padding.
+ */
+.upload__input:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 1px;
+}
+
+/*
+ * Upload_Status sits on the page, not on a control: #1d1d1b on --page-bg #f2f0ea is
+ * 14.82:1 (L 0.0122 vs 0.8714), above the 4.5:1 minimum for normal text. It is always
+ * rendered, empty while idle, so the live region exists before the first message.
+ */
+.upload__status {
+  align-self: center;
+  margin: 0.35rem 0;
+  color: var(--page-ink);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Drop_Zone while a file is dragged over the controls row. The dashed shape marks the
+ * state without relying on colour. The outline sits in the offset gap on --page-bg:
+ * #0b4f9c on #f2f0ea is 7.05:1 (L 0.0806 vs 0.8714), above the 3:1 minimum for a boundary.
+ */
+.replay__controls.is-drop-active {
+  border-radius: 0.5rem;
+  outline: 3px dashed var(--link);
+  outline-offset: 0.35rem;
 }

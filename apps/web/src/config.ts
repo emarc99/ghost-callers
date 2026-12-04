@@ -63,6 +63,8 @@ export interface UiConfig {
     readonly pulseTickMs: number;
     readonly maxTypedLength: number;
   };
+  /** Load Your Own run.json: files larger than this are rejected unread. */
+  readonly upload: { readonly maxBytes: number };
 }
 
 function deepFreeze<T extends object>(value: T): T {
@@ -111,4 +113,5 @@ export const UI_CONFIG: UiConfig = deepFreeze({
     pulseTickMs: 250,
     maxTypedLength: 20,
   },
+  upload: { maxBytes: 1_048_576 },
 });

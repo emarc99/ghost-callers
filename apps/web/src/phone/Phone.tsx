@@ -267,55 +267,59 @@ export function Phone(props: PhoneProps) {
 
   return (
     <div className="chassis" role="group" aria-label="Brick phone">
-      <div className={dead ? "lcd lcd--dead" : "lcd"} style={lcdStyle} data-kind={lcd.kind}>
-        <div className="lcd__ink">
-          <div className="lcd__head">
-            <span className="lcd__signal" role="img" aria-label={`Signal ${bars} of ${maxBars} bars`}>
-              {Array.from({ length: maxBars }, (_, index) => (
-                <span
-                  key={index}
-                  className={index < bars ? "lcd__bar" : "lcd__bar lcd__bar--off"}
-                  style={{ height: `${((index + 1) / Math.max(maxBars, 1)) * 100}%` }}
-                />
-              ))}
-            </span>
-            {pages > 1 ? <span className="lcd__page">{`page ${page + 1}/${pages}`}</span> : null}
-          </div>
+      <div className="speaker-grille" aria-hidden="true" />
 
-          <div
-            className="lcd__text"
-            role="status"
-            aria-live="polite"
-            data-reply-kind={lcd.kind === "screen" ? lcd.replyKind : undefined}
-          >
-            {pageText.map((line, index) => (
-              <div key={index} className="lcd__line">
-                {line}
-              </div>
-            ))}
-            {stamp !== null ? (
-              <div className="lcd__stamp">
-                {stampLines.map((line, index) => (
-                  <div key={index} className="lcd__line">
-                    {line}
-                  </div>
+      <div className="lcd-bezel">
+        <div className={dead ? "lcd lcd--dead" : "lcd"} style={lcdStyle} data-kind={lcd.kind}>
+          <div className="lcd__ink">
+            <div className="lcd__head">
+              <span className="lcd__signal" role="img" aria-label={`Signal ${bars} of ${maxBars} bars`}>
+                {Array.from({ length: maxBars }, (_, index) => (
+                  <span
+                    key={index}
+                    className={index < bars ? "lcd__bar" : "lcd__bar lcd__bar--off"}
+                    style={{ height: `${((index + 1) / Math.max(maxBars, 1)) * 100}%` }}
+                  />
                 ))}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="lcd__typed">{typed}</div>
-
-          <div className={`pulse pulse--${pulse.state}`}>
-            <div className="pulse__row">
-              <span className="pulse__glyph" aria-hidden="true">
-                {pulse.state === "flatline" ? "\u2014" : "\u2665"}
               </span>
-              <span className="pulse__time">{`${seconds}s`}</span>
-              {pulse.assumed ? <span className="pulse__assumed">(assumed)</span> : null}
+              {pages > 1 ? <span className="lcd__page">{`page ${page + 1}/${pages}`}</span> : null}
             </div>
-            <div className="pulse__track">
-              <div className="lcd__drain" style={{ width: `${drainPct}%` }} />
+
+            <div
+              className="lcd__text"
+              role="status"
+              aria-live="polite"
+              data-reply-kind={lcd.kind === "screen" ? lcd.replyKind : undefined}
+            >
+              {pageText.map((line, index) => (
+                <div key={index} className="lcd__line">
+                  {line}
+                </div>
+              ))}
+              {stamp !== null ? (
+                <div className="lcd__stamp">
+                  {stampLines.map((line, index) => (
+                    <div key={index} className="lcd__line">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="lcd__typed">{typed}</div>
+
+            <div className={`pulse pulse--${pulse.state}`}>
+              <div className="pulse__row">
+                <span className="pulse__glyph" aria-hidden="true">
+                  {pulse.state === "flatline" ? "\u2014" : "\u2665"}
+                </span>
+                <span className="pulse__time">{`${seconds}s`}</span>
+                {pulse.assumed ? <span className="pulse__assumed">(assumed)</span> : null}
+              </div>
+              <div className="pulse__track">
+                <div className="lcd__drain" style={{ width: `${drainPct}%` }} />
+              </div>
             </div>
           </div>
         </div>
