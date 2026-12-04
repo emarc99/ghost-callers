@@ -1,0 +1,297 @@
+name: Haunt
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths-ignore: ["docs/**", "**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haunt-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GHOST_LLM_MODEL: gemma3:1b
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.34.5"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      # No path filter: this runs apps/haunted-bank/src/matrix.test.ts, the PBT matrix drift check.
+      - name: Test
+        run: pnpm test
+
+      # After the build: the scorer imports the built dist output of @ghost-callers/haunted-bank/engine.
+      - name: Re-score committed eval runs offline
+        run: pnpm eval:score
+
+  live-haunt:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # GHOST_LLM_MODEL comes from the workflow-level env. No API key is set: Ollama needs none.
+    # CPU-only inference takes one to two minutes per visit, so the CLI default of 60000 ms is too short.
+    env:
+      GHOST_LLM_BASE_URL: http://127.0.0.1:11434/v1
+      GHOST_LLM_TIMEOUT_MS: "180000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.34.5"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      # dist/ is not shared between jobs, so install and build again here.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Ollama, start the server and pull the model
+        run: |
+          set -euo pipefail
+
+          curl -fsSL https://ollama.com/install.sh | sh
+
+          # Prints the HTTP status, or 000 when nothing answers.
+          http_code() {
+            curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$1" || true
+          }
+          tags_url="http://127.0.0.1:11434/api/tags"
+
+          # The installer can already have started a systemd service. Start our own server only when nothing answers.
+          if [ "$(http_code "$tags_url")" = "000" ]; then
+            nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 < /dev/null &
+            echo $! > "$RUNNER_TEMP/ollama.pid"
+          fi
+
+          deadline=$((SECONDS + 60))
+          until [ "$(http_code "$tags_url")" = "200" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Ollama server did not answer HTTP 200 on $tags_url within 60 seconds"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          ollama pull "$GHOST_LLM_MODEL"
+
+      - name: Start the Haunted Bank
+        run: |
+          set -euo pipefail
+
+          PORT=3919 NODE_ENV=test nohup pnpm --filter @ghost-callers/haunted-bank start \
+            > "$RUNNER_TEMP/bank.log" 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/bank.pid"
+
+          ledger_url="http://127.0.0.1:3919/__test/ledger?mode=broken"
+          deadline=$((SECONDS + 30))
+          until [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$ledger_url" || true)" = "200" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Haunted Bank did not answer HTTP 200 on $ledger_url within 30 seconds"
+              exit 1
+            fi
+            sleep 1
+          done
+
+      # Up to 3 attempts. Every attempt starts from an empty ledger, so the reset sits inside the loop.
+      # Exit codes of the CLI: 3 proven haunting (pass), 0 none (fail), 1 no verdict (retry), anything else (fail).
+      - name: Haunt the broken bank and expect a proven haunting
+        run: |
+          set -euo pipefail
+
+          # Fails the whole step unless the bank answers HTTP 200 with exactly {"reset":true}.
+          reset_ledger() {
+            local status
+            rm -f "$RUNNER_TEMP/reset-body.json"
+            status="$(curl -s --max-time 10 -X POST -o "$RUNNER_TEMP/reset-body.json" -w '%{http_code}' "http://127.0.0.1:3919/__test/reset" || true)"
+            if [ "$status" != "200" ] || [ "$(cat "$RUNNER_TEMP/reset-body.json")" != '{"reset":true}' ]; then
+              echo "::error::ledger reset failed before attempt $1 (HTTP status $status)"
+              exit 1
+            fi
+          }
+
+          attempt=1
+          while :; do
+            echo "attempt $attempt of 3"
+            reset_ledger "$attempt"
+
+            report="$RUNNER_TEMP/report-broken-$attempt.json"
+            code=0
+            node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=broken" \
+              --caller mama-ngozi --seed 2 \
+              --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=broken" \
+              --fail-on-haunting --out "$report" || code=$?
+
+            # Writes to the step summary itself. It runs before the exit code is acted on, for every attempt.
+            node scripts/haunt-summary.mjs --report "$report" --mode broken --exit-code "$code" || true
+
+            case "$code" in
+              3)
+                echo "proven haunting on the broken bank"
+                break
+                ;;
+              0)
+                echo "::error::no proven haunting on the broken bank"
+                exit 1
+                ;;
+              1)
+                if [ "$attempt" -ge 3 ]; then
+                  echo "::error::broken run stayed inconclusive after 3 attempts"
+                  exit 1
+                fi
+                echo "attempt $attempt reached no verdict (exit code 1), trying again"
+                attempt=$((attempt + 1))
+                ;;
+              *)
+                echo "::error::unexpected exit code $code from the CLI on the broken bank"
+                exit 1
+                ;;
+            esac
+          done
+
+      # This step runs only after the broken step has passed. Default step ordering provides that guarantee:
+      # steps in a job run in order and the job stops at the first failed step, so no `if:` condition is needed here.
+      # Up to 3 attempts. Every attempt starts from an empty ledger, so the reset sits inside the loop.
+      # Exit codes of the CLI: 0 none (pass), 3 proven haunting (fail), 1 no verdict (retry), anything else (fail).
+      - name: Haunt the fixed bank and expect an exorcism
+        run: |
+          set -euo pipefail
+
+          # Fails the whole step unless the bank answers HTTP 200 with exactly {"reset":true}.
+          reset_ledger() {
+            local status
+            rm -f "$RUNNER_TEMP/reset-body.json"
+            status="$(curl -s --max-time 10 -X POST -o "$RUNNER_TEMP/reset-body.json" -w '%{http_code}' "http://127.0.0.1:3919/__test/reset" || true)"
+            if [ "$status" != "200" ] || [ "$(cat "$RUNNER_TEMP/reset-body.json")" != '{"reset":true}' ]; then
+              echo "::error::ledger reset failed before attempt $1 (HTTP status $status)"
+              exit 1
+            fi
+          }
+
+          attempt=1
+          while :; do
+            echo "attempt $attempt of 3"
+            reset_ledger "$attempt"
+
+            report="$RUNNER_TEMP/report-fixed-$attempt.json"
+            code=0
+            node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=fixed" \
+              --caller mama-ngozi --seed 2 \
+              --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=fixed" \
+              --fail-on-haunting --out "$report" || code=$?
+
+            # Writes to the step summary itself. It runs before the exit code is acted on, for every attempt.
+            node scripts/haunt-summary.mjs --report "$report" --mode fixed --exit-code "$code" || true
+
+            case "$code" in
+              0)
+                echo "no proven haunting on the fixed bank"
+                break
+                ;;
+              3)
+                echo "::error::proven haunting on the fixed bank"
+                exit 1
+                ;;
+              1)
+                if [ "$attempt" -ge 3 ]; then
+                  echo "::error::fixed run stayed inconclusive after 3 attempts"
+                  exit 1
+                fi
+                echo "attempt $attempt reached no verdict (exit code 1), trying again"
+                attempt=$((attempt + 1))
+                ;;
+              *)
+                echo "::error::unexpected exit code $code from the CLI on the fixed bank"
+                exit 1
+                ;;
+            esac
+          done
+
+      # Runs only when an earlier step of this job failed. It prints log text and nothing else, so no environment
+      # variable or configuration reaches the job log. A log file that does not exist is skipped.
+      - name: Print service logs
+        if: failure()
+        run: |
+          set -u
+
+          print_log() {
+            local heading="$1" log_file="$2"
+            if [ -f "$log_file" ]; then
+              echo "### $heading (last 200 lines)"
+              tail -n 200 "$log_file" || true
+              echo
+            fi
+          }
+
+          print_log "Ollama server log" "$RUNNER_TEMP/ollama.log"
+          print_log "Haunted Bank log" "$RUNNER_TEMP/bank.log"
+          exit 0
+
+      # Runs after every outcome and never fails the job. Only a PID that is still alive is touched. A missing PID file
+      # means this job did not start that service (the installer's own Ollama service may have won the port), and a
+      # dead PID needs no action.
+      # bank.pid holds the PID of the pnpm wrapper, and killing only that PID can leave `node dist/server/main.js`
+      # running. Each recorded process is stopped together with everything below it.
+      - name: Stop the Haunted Bank and the Ollama server
+        if: always()
+        run: |
+          set -u
+
+          # Stops the children first. Once the parent is gone its children are re-parented and can no longer be found.
+          kill_tree() {
+            local pid="$1" child
+            for child in $(pgrep -P "$pid" 2>/dev/null || true); do
+              kill_tree "$child"
+            done
+            kill "$pid" 2>/dev/null || true
+          }
+
+          # Skips a missing PID file, a file that holds no usable PID and a PID that is no longer alive.
+          stop_recorded_process() {
+            local pid_file="$1" pid
+            [ -f "$pid_file" ] || return 0
+            pid="$(cat "$pid_file" 2>/dev/null || true)"
+            case "$pid" in
+              '' | 0 | *[!0-9]*) return 0 ;;
+            esac
+            kill -0 "$pid" 2>/dev/null || return 0
+            kill_tree "$pid"
+          }
+
+          stop_recorded_process "$RUNNER_TEMP/bank.pid"
+          stop_recorded_process "$RUNNER_TEMP/ollama.pid"
+          exit 0

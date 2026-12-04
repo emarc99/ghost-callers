@@ -18,6 +18,9 @@
     "eval:run": "node eval/run_eval.mjs",
     "eval:score": "node eval/score.mjs"
   },
+  "dependencies": {
+    "@ghost-callers/report": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "catalog:",
     "fast-check": "catalog:",

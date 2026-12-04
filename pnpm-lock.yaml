@@ -55,6 +55,10 @@ catalogs:
 importers:
 
   .:
+    dependencies:
+      '@ghost-callers/report':
+        specifier: workspace:*
+        version: link:packages/report
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
