@@ -1,0 +1,399 @@
+{
+  "pbtResults": {
+    "2.5 Write property test for the header": {
+      "status": "passed",
+      "lastRunTimestamp": 1796353041768
+    },
+    "2.6 Write property test for receipt count and order": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354325209
+    },
+    "2.7 Write property test for PIN masking": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354329624
+    },
+    "2.8 Write property test for excluded report fields": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354315982
+    },
+    "2.9 Write property test for malformed reports": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354316849
+    },
+    "2.10 Write property test for argument fallbacks": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354317669
+    },
+    "2.11 Write property test for receipt failure isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354318059
+    },
+    "2.12 Write property test for the never-throws guarantee": {
+      "status": "passed",
+      "lastRunTimestamp": 1796354318754
+    }
+  },
+  "executionHistory": {
+    "1.1 Write the workflow header": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323034914
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323045424
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323109642
+      }
+    ],
+    "1.2 Add the `verify` job": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323034989
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323118235
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352363166
+      }
+    ],
+    "2.1 Declare the `@ghost-callers/report` dependency at the repo root": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035093
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323045955
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323109775
+      }
+    ],
+    "2.2 Implement `scripts/haunt-summary.mjs`": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035212
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323118402
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352363720
+      }
+    ],
+    "2.3 Write the example-based tests in `scripts/haunt-summary.test.mjs`": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035390
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352370108
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352938900
+      }
+    ],
+    "2.4 Write the shared fast-check generators in `scripts/testing/arbitraries.mjs`": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035451
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352370446
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352939482
+      }
+    ],
+    "2.5 Write property test for the header": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035513
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352944974
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353061541
+      }
+    ],
+    "2.6 Write property test for receipt count and order": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035573
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353065909
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353163630
+      }
+    ],
+    "2.7 Write property test for PIN masking": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035680
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353167337
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353383505
+      }
+    ],
+    "2.8 Write property test for excluded report fields": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035891
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353387453
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353477623
+      }
+    ],
+    "2.9 Write property test for malformed reports": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323035955
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353481593
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353571067
+      }
+    ],
+    "2.10 Write property test for argument fallbacks": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036021
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353575090
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353735587
+      }
+    ],
+    "2.11 Write property test for receipt failure isolation": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036071
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353739363
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353943402
+      }
+    ],
+    "2.12 Write property test for the never-throws guarantee": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036167
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796353947618
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354237871
+      }
+    ],
+    "2.13 Checkpoint - Ensure the summary script tests pass": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036274
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354241572
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354347359
+      }
+    ],
+    "3.1 Add the `live-haunt` job with Ollama and Haunted Bank preparation": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036356
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354351916
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354582117
+      }
+    ],
+    "3.2 Add the Broken_Step": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036412
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354586013
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355013136
+      }
+    ],
+    "3.3 Add the Fixed_Step": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036477
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355017647
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355345414
+      }
+    ],
+    "3.4 Add diagnostics and teardown steps": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036568
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355349880
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355609882
+      }
+    ],
+    "3.5 Final verification": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796323036675
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796355613572
+      },
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796360215679
+      }
+    ],
+    "1. Create `.github/workflows/haunt.yml` with triggers, permissions and the `verify` job": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796352363393
+      }
+    ],
+    "2. Add `scripts/haunt-summary.mjs`, its tests and the root dependency": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796354347581
+      }
+    ],
+    "3. Add the `live-haunt` job to the workflow and verify the repo": [
+      {
+        "executionId": "a0a59e1f-4da8-49ad-8a00-d90f365007bf",
+        "chatSessionId": "sess_255f9510-6e89-4762-b887-e02084150b3a",
+        "timestamp": 1796360215783
+      }
+    ]
+  }
+}
