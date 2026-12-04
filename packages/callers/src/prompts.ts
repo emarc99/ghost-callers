@@ -108,10 +108,11 @@ export function buildReportMessages(input: {
     ...evidenceLines,
     `Write your complaints about this service in your own voice (${persona.voice.register}).`,
     "- Each complaint names the measurement kind it is about and cites the ids that show it.",
+    '- Put the snake_case measurement kind (e.g. over_length, unclear_confirmation, pin_exposed) in "kind", and the id (e.g. "E1") in "cites"\u2014never put an id in "kind".',
     '- If something bothered you but no measurement shows it, still say it, with "cites": [].',
     "- Only cite ids from the list above.",
     "Answer with one JSON object and nothing else:",
-    '{"summary": "<one sentence>", "complaints": [{"kind": "<kind>", "text": "<one sentence>", "cites": ["E1"]}]}',
+    '{"summary": "<one sentence>", "complaints": [{"kind": "over_length", "text": "<one sentence>", "cites": ["E1"]}]}',
   ].join("\n");
   return [
     { role: "system", content: system },

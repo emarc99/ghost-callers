@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ghost-callers",
+  "version": "1.0.0",
+  "description": "AI callers on simulated feature phones dial your USSD service, try to finish a task, and report every place they got stuck. A complaint counts only when a measurement backs it.",
+  "author": { "name": "emarc99" },
+  "homepage": "https://ghost-callers-ruddy.vercel.app",
+  "repository": "https://github.com/emarc99/ghost-callers",
+  "license": "MIT",
+  "keywords": [
+    "ussd",
+    "feature phone",
+    "africas talking",
+    "fintech",
+    "qa",
+    "ghost callers",
+    "mobile money"
+  ]
+}

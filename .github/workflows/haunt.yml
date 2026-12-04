@@ -127,6 +127,7 @@ jobs:
             sleep 1
           done
 
+      # Chidi on seed 2: 3G-Urban network and a short fixed-bank transfer, so no 2G drop to retry on a slow CPU runner.
       # Up to 3 attempts. Every attempt starts from an empty ledger, so the reset sits inside the loop.
       # Exit codes of the CLI: 3 proven haunting (pass), 0 none (fail), 1 no verdict (retry), anything else (fail).
       - name: Haunt the broken bank and expect a proven haunting
@@ -152,7 +153,7 @@ jobs:
             report="$RUNNER_TEMP/report-broken-$attempt.json"
             code=0
             node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=broken" \
-              --caller mama-ngozi --seed 4 \
+              --caller chidi --seed 2 \
               --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=broken" \
               --fail-on-haunting --out "$report" || code=$?
 
@@ -210,7 +211,7 @@ jobs:
             report="$RUNNER_TEMP/report-fixed-$attempt.json"
             code=0
             node apps/cli/dist/bin.js haunt "http://127.0.0.1:3919/ussd?mode=fixed" \
-              --caller mama-ngozi --seed 4 \
+              --caller chidi --seed 2 \
               --ledger-url "http://127.0.0.1:3919/__test/ledger?mode=fixed" \
               --fail-on-haunting --out "$report" || code=$?
 
