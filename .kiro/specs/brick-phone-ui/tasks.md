@@ -245,7 +245,7 @@ App source uses `ESNext`/`Bundler` resolution, `import type` for type-only symbo
     - `dist/assets/` holds the hashed VT323 files (at least `vt323-latin-400-normal-<hash>.woff2`) and the hashed `OFL.txt`; the first child of `<head>` in `dist/index.html` is the CSP meta tag with `default-src 'self'` and `font-src 'self'`
     - No file in `dist/` matches, case-sensitively, `\bhono\b`, `@hono`, `["'`]node:` (a `node:` import specifier, quoted), `data:font`, `fonts.googleapis.com` or `fonts.gstatic.com`. Source maps carry workspace comments (for example `honoured` in `packages/protocol/src/timing.ts`), so `hono` is matched as a whole word. A bare `node:` is not checked: React DOM's selection code contains the object literal `{node:n,offset:t-e}`, which is not a Node import. If any match remains, find its source and ask the user; don't loosen the check
     - _Requirements: 12.2, 17.2, 18.5_
-  - [-] 9.3 Add the journal entry to `docs/KIRO_JOURNAL.md`
+  - [x] 9.3 Add the journal entry to `docs/KIRO_JOURNAL.md`
     - Add a dated `## Day N: YYYY-MM-DD` entry above the template comment at the bottom of the file, with its four headings: Feature Used, What Worked, What Surprised Me, Spec vs Prompting Notes. Include the test counts from 9.1, the fixture seed, whether the root `vitest.config.ts` needed the `oxc` JSX entry, and anything the checks turned up
     - Note that the manual pass in `pnpm --filter @ghost-callers/web dev` is run by a human, not the agent (the dev server doesn't exit). It covers: the banner before Play, both tabs, sound only after the first click, mute, large-text paging if a large-text run exists, reduced motion removing the fade, rise and heartbeat animations, and only the two colours inside the LCD
     - _Requirements: 1.9_
