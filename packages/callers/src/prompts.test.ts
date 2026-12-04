@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReportMessages } from "./prompts.js";
+import { buildDecisionMessages, buildReportMessages } from "./prompts.js";
 import type { EvidenceItemLike } from "./report.js";
 import { testPersona } from "./testing/fixtures.js";
 import type { VisitTrace } from "./visit.js";
@@ -114,6 +114,32 @@ describe("buildReportMessages without evidence", () => {
     expect(text).not.toContain("E1");
     expect(text).not.toContain("over_length");
     expect(text).toContain("(none)");
+  });
+});
+
+describe("buildDecisionMessages rules", () => {
+  const SINGLE_SCREEN_RULE =
+    '- Read the screen. Choose the keys you press next. Enter only the digits asked for on this single screen (for example, one menu digit like "2", or the requested number); do not add "#" unless the screen asks for it.';
+  // Rule 3 (caller-branch-loop). It must stay exactly as it is.
+  const MISSING_DETAIL_RULE =
+    "- If a menu asks you to choose something you were not told, such as a bank, branch or account type, pick the first option that could fit and keep going forward. Don't go back to try the other options one by one. In your thought, say honestly that you don't know it or that the menu doesn't explain it.";
+
+  const rules = (): string[] => {
+    const messages = buildDecisionMessages({ persona: testPersona, goal: testPersona.goal, history: [], historyTurns: 6 });
+    const lines = (messages[0]?.content ?? "").split("\n");
+    const start = lines.indexOf("Rules:");
+    const end = lines.findIndex((line) => line.startsWith("Answer with"));
+    return lines.slice(start + 1, end);
+  };
+
+  it("asks for only this screen's digits and no trailing # as rule 1", () => {
+    expect(rules()[0]).toBe(SINGLE_SCREEN_RULE);
+    expect(rules().join("\n")).not.toContain("Press only digits or #.");
+  });
+
+  it("keeps the missing-detail rule as rule 3, unchanged", () => {
+    expect(rules()[2]).toBe(MISSING_DETAIL_RULE);
+    expect(rules()).toHaveLength(4);
   });
 });
 

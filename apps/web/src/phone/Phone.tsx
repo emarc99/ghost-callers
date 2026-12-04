@@ -257,6 +257,7 @@ export function Phone(props: PhoneProps) {
       key={spec.key}
       type="button"
       className={litKey === spec.key ? "key key--lit" : "key"}
+      data-key={spec.key}
       aria-label={spec.aria}
       disabled={!interactive}
       onClick={interactive ? () => sound.withGesture(handleKey)(spec.key) : undefined}

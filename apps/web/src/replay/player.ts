@@ -17,7 +17,9 @@ export type PlayerEvent =
   | { readonly type: "pause" }
   | { readonly type: "step" }
   | { readonly type: "tick" }
-  | { readonly type: "speed"; readonly speed: Speed };
+  | { readonly type: "speed"; readonly speed: Speed }
+  /** Jump to a Beat (the Beat-Tuner). Below 0 goes back to before the first Beat; keeps playing if it was. */
+  | { readonly type: "seek"; readonly cursor: number };
 
 export function initialPlayer(length: number, speed: Speed = 1): PlayerState {
   return { length: Number.isFinite(length) ? Math.max(0, Math.trunc(length)) : 0, cursor: -1, status: "idle", speed };
@@ -45,5 +47,11 @@ export function playerReducer(s: PlayerState, e: PlayerEvent): PlayerState {
       return s.status === "playing" ? at(s.cursor + 1, true) : s;
     case "speed":
       return { ...s, speed: e.speed };
+    case "seek": {
+      if (s.length === 0 || !Number.isFinite(e.cursor)) return s;
+      const cursor = Math.trunc(e.cursor);
+      if (cursor < 0) return initialPlayer(s.length, s.speed);
+      return at(Math.min(cursor, last), s.status === "playing");
+    }
   }
 }

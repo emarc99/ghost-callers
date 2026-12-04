@@ -12,6 +12,8 @@
     "fixtures": "vitest run --root ../.. --mode web-fixtures apps/web/src/runs/fixtures.test.ts"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "catalog:",
+    "@fontsource/space-grotesk": "catalog:",
     "@fontsource/vt323": "catalog:",
     "@ghost-callers/callers": "workspace:*",
     "@ghost-callers/evidence": "workspace:*",

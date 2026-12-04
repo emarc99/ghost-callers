@@ -7,7 +7,7 @@
  * `DEFAULT_BANK_CONFIG`.
  */
 
-export type Speed = 1 | 2;
+export type Speed = 1 | 2 | 4;
 
 export interface AudioConfig {
   /** Master gain. */
@@ -43,7 +43,11 @@ export interface UiConfig {
     readonly keyGapMs: number;
     /** Length of the last show Beat. */
     readonly endBeatMs: number;
+    /** Live Thought Toast: how long one new thought stays above the phone before it is gone. */
+    readonly toastMs: number;
   };
+  /** EVP Spectrum: how many bands the call's steps are folded into. */
+  readonly evp: { readonly bands: number };
   readonly lcd: {
     /** Used when the persona has no `largeTextMode`. */
     readonly charsPerLine: number;
@@ -79,13 +83,15 @@ function deepFreeze<T extends object>(value: T): T {
 export const UI_CONFIG: UiConfig = deepFreeze({
   serviceCode: "*919#",
   replay: {
-    speeds: [1, 2],
+    speeds: [1, 2, 4],
     timeScale: 0.15,
     minBeatMs: 600,
     maxBeatMs: 4000,
     keyGapMs: 180,
     endBeatMs: 1500,
+    toastMs: 3500,
   },
+  evp: { bands: 12 },
   lcd: {
     charsPerLine: 20,
     linesPerPage: 6,

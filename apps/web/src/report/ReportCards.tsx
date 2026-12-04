@@ -101,7 +101,7 @@ export function HauntingCard({ haunting, trace, clipboard }: HauntingCardProps) 
           </li>
         ))}
       </ul>
-      <button type="button" className="card__copy" onClick={onCopy}>
+      <button type="button" className="card__copy" data-state={view.kind} onClick={onCopy}>
         {view.kind === "copied" ? "Copied" : "Copy Bug Receipt"}
       </button>
       {view.kind === "manual" && (

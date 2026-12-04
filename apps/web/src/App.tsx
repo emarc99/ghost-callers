@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { PLANTED_BUGS } from "@ghost-callers/haunted-bank/engine";
 import { Banner } from "./Banner.js";
+import { ExorcismDelta } from "./Delta.js";
 import { ReplayTab } from "./ReplayTab.js";
 import { SoundProvider, useSound } from "./audio/SoundContext.js";
 import { UI_CONFIG } from "./config.js";
@@ -11,6 +12,8 @@ import type { RunLibrary } from "./runs/load.js";
 import { evalModules, fixtureModules, pbtModules } from "./runs/sources.js";
 import { exorcismDiff, pbtMatrix, runFacts } from "./runs/stats.js";
 import oflUrl from "./assets/fonts/OFL.txt?url";
+import displayOflUrl from "./assets/fonts/space-grotesk-OFL.txt?url";
+import monoOflUrl from "./assets/fonts/mono-OFL.txt?url";
 
 type TabId = "replay" | "dial";
 
@@ -91,37 +94,38 @@ function AppShell() {
 
   return (
     <div className="app">
-      <header className="app__header">
-        <h1 className="app__title">Ghost Callers</h1>
-        <MuteToggle />
+      <header className="topbar">
+        <div className="topbar__brand">
+          <h1 className="topbar__title">Ghost Callers</h1>
+          <span className="topbar__code">
+            <span aria-hidden="true">{"\u00b7 "}</span>
+            {UI_CONFIG.serviceCode}
+          </span>
+        </div>
+
+        <div className="tabs" role="tablist" aria-label="Demo mode">
+          {TABS.map((tab, index) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={tabDomId(tab.id)}
+              className="tabs__tab"
+              aria-selected={active === tab.id}
+              aria-controls={panelDomId(tab.id)}
+              tabIndex={active === tab.id ? 0 : -1}
+              onClick={() => setActive(tab.id)}
+              onKeyDown={(event) => onTabKeyDown(event, index)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="topbar__sound">
+          <MuteToggle />
+        </div>
       </header>
-
-      {library === null ? (
-        <p className="notice" role="status">
-          Loading runs…
-        </p>
-      ) : (
-        <Banner source={library.source} runCount={library.runs.length} diff={diff} skipped={library.skipped} />
-      )}
-
-      <div className="tabs" role="tablist" aria-label="Demo mode">
-        {TABS.map((tab, index) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={tabDomId(tab.id)}
-            className="tabs__tab"
-            aria-selected={active === tab.id}
-            aria-controls={panelDomId(tab.id)}
-            tabIndex={active === tab.id ? 0 : -1}
-            onClick={() => setActive(tab.id)}
-            onKeyDown={(event) => onTabKeyDown(event, index)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
 
       <main>
         <section
@@ -131,7 +135,24 @@ function AppShell() {
           hidden={active !== "replay"}
           className="panel"
         >
-          {library !== null && <ReplayTab library={library} matrix={matrix} active={active === "replay"} />}
+          {library === null ? (
+            <p className="notice notice--loading" role="status">
+              Loading runs…
+            </p>
+          ) : (
+            <ReplayTab
+              library={library}
+              matrix={matrix}
+              active={active === "replay"}
+              delta={<ExorcismDelta diff={diff} />}
+              scorecard={
+                <>
+                  <h2 className="eyebrow">Exorcism diff</h2>
+                  <Banner source={library.source} runCount={library.runs.length} diff={diff} skipped={library.skipped} />
+                </>
+              }
+            />
+          )}
         </section>
         <section
           role="tabpanel"
@@ -146,6 +167,10 @@ function AppShell() {
 
       <footer className="footer">
         <a href={oflUrl}>VT323 font, SIL Open Font License 1.1</a>
+        <span aria-hidden="true"> · </span>
+        <a href={displayOflUrl}>Space Grotesk font, SIL Open Font License 1.1</a>
+        <span aria-hidden="true"> · </span>
+        <a href={monoOflUrl}>Monospace font, SIL Open Font License 1.1</a>
         <span aria-hidden="true"> · </span>
         <span>All names, numbers and accounts are synthetic.</span>
       </footer>

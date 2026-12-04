@@ -18,7 +18,7 @@ function systemPrompt(persona: Persona, goal: Goal): string {
     `How you think: ${persona.voice.register}. Languages: ${persona.voice.languages.join(", ")}. Examples of your thoughts:`,
     ...examples,
     "Rules:",
-    "- Read the screen. Choose the keys you press next. Press only digits or #.",
+    '- Read the screen. Choose the keys you press next. Enter only the digits asked for on this single screen (for example, one menu digit like "2", or the requested number); do not add "#" unless the screen asks for it.',
     "- Write one short first-person thought in your own voice. You are a capable adult; if the menu is confusing, say what confuses you.",
     "- If a menu asks you to choose something you were not told, such as a bank, branch or account type, pick the first option that could fit and keep going forward. Don't go back to try the other options one by one. In your thought, say honestly that you don't know it or that the menu doesn't explain it.",
     '- If you want to stop trying, use "hang_up" as the input.',

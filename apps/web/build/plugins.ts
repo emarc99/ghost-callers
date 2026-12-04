@@ -9,6 +9,11 @@ export const RUNTIME_ALLOWED: readonly string[] = [
   "@ghost-callers/evidence",
   "@ghost-callers/protocol",
   "@fontsource/vt323/400.css",
+  "@fontsource/space-grotesk/500.css",
+  "@fontsource/space-grotesk/700.css",
+  "@fontsource/jetbrains-mono/400.css",
+  "@fontsource/jetbrains-mono/600.css",
+  "@fontsource/jetbrains-mono/700.css",
 ];
 
 /** Specifiers `import type` may name: the runtime set plus the packages that carry only types here. */

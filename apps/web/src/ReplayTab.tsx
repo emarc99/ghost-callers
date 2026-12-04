@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Haunting, Whisper } from "@ghost-callers/guard";
 import type { RunReport } from "@ghost-callers/report";
 import { NoRunsNotice } from "./Banner.js";
+import { Contours } from "./Contours.js";
 import { PbtMatrix } from "./PbtMatrix.js";
 import { useSound } from "./audio/SoundContext.js";
 import { UI_CONFIG } from "./config.js";
 import type { Speed } from "./config.js";
 import { Phone } from "./phone/Phone.js";
 import { lcdLayout } from "./phone/lcd.js";
+import { runEvp } from "./replay/evp.js";
+import type { RunEvp } from "./replay/evp.js";
 import { cuesFor, frameAt } from "./replay/frame.js";
 import type { ReplayFrame, ThoughtLine } from "./replay/frame.js";
 import { initialPlayer, playerReducer } from "./replay/player.js";
@@ -131,15 +135,57 @@ const EMPTY_TIMELINE: readonly Beat[] = [];
 
 const MODE_LABELS: Readonly<Record<ReplayMode, string>> = { broken: "Broken", fixed: "Fixed" };
 
+/** A run's network profile name for display: `2G-Weak` reads `2G Weak`. */
+export function networkLabel(name: string): string {
+  return name.replace(/-/g, " ").trim();
+}
+
 export interface ReplayTabProps {
   readonly library: RunLibrary;
   /** The PBT vs. Ghost Callers matrix, rendered below the report cards. */
   readonly matrix: MatrixView;
   /** False while another tab is showing: the replay pauses and stays on its Beat. Defaults to true. */
   readonly active?: boolean;
+  /**
+   * Committed-run summary shown in the hero band beside the run's own EVP Spectrum, above
+   * the deck. App passes the Exorcism Delta here.
+   */
+  readonly delta?: ReactNode;
+  /**
+   * The committed-run scorecard shown below the deck, beside the caller thoughts and above
+   * the report cards. App passes the Exorcism Diff banner here.
+   */
+  readonly scorecard?: ReactNode;
 }
 
-export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
+/** The headline block shared by every state of the Replay tab. */
+function StageIntro() {
+  return (
+    <div className="stage__intro">
+      <h2 className="stage__headline">No receipt, no haunting.</h2>
+      <p className="stage__lede">
+        {`AI callers on simulated feature phones dial ${UI_CONFIG.serviceCode} USSD banking. Ghosts testify; deterministic code keeps the receipts.`}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Identity of the Live Thought Toast: the run and the step of its newest thought, or null
+ * before the first Beat or when there is no thought yet. A new key shows a new toast.
+ */
+export function toastKeyFor(runKey: string | null, latest: ThoughtLine | null, cursor: number): string | null {
+  return runKey !== null && latest !== null && cursor >= 0 ? `${runKey}|${latest.stepIndex}` : null;
+}
+
+interface ToastView {
+  readonly key: string;
+  readonly thought: ThoughtLine;
+  readonly name: string;
+  readonly network: string;
+}
+
+export function ReplayTab({ library, matrix, active = true, delta, scorecard }: ReplayTabProps) {
   const { engine, withGesture } = useSound();
   // Uploaded_Runs and the Upload_Counter live in React state for the page session only:
   // nothing is written to Web Storage, IndexedDB, cookies or the network.
@@ -171,6 +217,7 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
     const nextRun = selectedRun(runs, resolved);
     engine.stopAll();
     previous.current = null;
+    setToastShown(null);
     setWanted(resolved);
     // Back to before the first Beat; the LCD clears because the frame at cursor -1 is idle.
     dispatch({
@@ -188,6 +235,7 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
     const nextRun = selectedRun([...library.runs, ...result.uploaded], result.selection);
     engine.stopAll();
     previous.current = null;
+    setToastShown(null);
     setUploaded(result.uploaded);
     setUploadCounter(counter);
     setWanted(result.selection);
@@ -232,12 +280,56 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
     [report],
   );
 
+  const evp = useMemo(() => (report === null ? null : runEvp(report, UI_CONFIG.evp.bands)), [report]);
+
+  // Live Thought Toast: one per new thought during the replay, gone after toastMs. The key
+  // names the run and the thought's step, so the next thought, a seek or a run switch
+  // replaces or clears it, and replaying the same run shows each thought again.
+  const latest = frame === null ? null : (frame.thoughts[frame.thoughts.length - 1] ?? null);
+  const toastKey = toastKeyFor(run?.key ?? null, latest, player.cursor);
+  const [toastShown, setToastShown] = useState<string | null>(null);
+  useEffect(() => {
+    setToastShown(toastKey);
+    if (toastKey === null) return undefined;
+    const id = setTimeout(() => setToastShown(null), UI_CONFIG.replay.toastMs);
+    return () => clearTimeout(id);
+  }, [toastKey]);
+  const toast: ToastView | null =
+    toastShown !== null && toastShown === toastKey && latest !== null && report !== null
+      ? {
+          key: toastShown,
+          thought: latest,
+          name: report.persona.name,
+          network: networkLabel(report.phoneConfig.network.name),
+        }
+      : null;
+
+  const deckClass = upload.dragActive ? "replay__controls is-drop-active" : "replay__controls";
+
   // One Uploaded_Run is enough to show the player, even when the Run_Library source is none.
   if (runs.length === 0) {
     return (
       <div className="replay">
-        <NoRunsNotice />
-        <UploadControl upload={upload} />
+        <div className="stage">
+          <Contours />
+          <div className="stage__editorial">
+            <StageIntro />
+            <NoRunsNotice />
+          </div>
+        </div>
+        {/* The deck doubles as the Drop_Zone for one run.json, even before any run exists. */}
+        <div className={deckClass} {...upload.dropZoneProps}>
+          <div className="deck__row">
+            <div className="deck__upload">
+              <UploadControl upload={upload} />
+            </div>
+          </div>
+        </div>
+        {scorecard !== undefined && (
+          <div className="dossier">
+            <div className="dossier__scorecard">{scorecard}</div>
+          </div>
+        )}
         <PbtMatrix view={matrix} />
       </div>
     );
@@ -255,113 +347,206 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
   const onPlayPause = withGesture(() => dispatch({ type: playing ? "pause" : "play" }));
   const onStep = withGesture(() => dispatch({ type: "step" }));
   const onSpeed = (speed: Speed) => withGesture(() => dispatch({ type: "speed", speed }));
+  const onSeek = withGesture((cursor: number) => {
+    engine.stopAll();
+    dispatch({ type: "seek", cursor });
+  });
 
   const pulseTransitionMs =
     playing && report !== null
       ? Math.round(beatDurationMs(timeline, player.cursor, report.trace, UI_CONFIG.replay) / player.speed)
       : 0;
 
+  const ready = report !== null && frame !== null && layout !== null;
+  const showBand = delta !== undefined || evp !== null;
+
   return (
     <div className="replay">
-      {/* The Replay_Controls row doubles as the Drop_Zone for one run.json. */}
-      <div
-        className={upload.dragActive ? "replay__controls is-drop-active" : "replay__controls"}
-        {...upload.dropZoneProps}
-      >
-        <div className="replay__group" role="group" aria-label="Bank mode">
-          {(["broken", "fixed"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className="replay__button"
-              aria-pressed={selection.mode === mode}
-              onClick={() => change(selectMode(runs, selection, mode))}
-            >
-              {MODE_LABELS[mode]}
-            </button>
-          ))}
+      <div className="stage">
+        <Contours />
+        <div className="stage__editorial">
+          <StageIntro />
+          {report === null || frame === null ? (
+            <p className="notice">{`No ${MODE_LABELS[selection.mode].toLowerCase()} runs loaded.`}</p>
+          ) : (
+            frame.ending !== null && <EndingCard ending={frame.ending} personaName={report.persona.name} pin={pin} />
+          )}
+          {showBand && (
+            <div className="telemetry">
+              {delta}
+              {evp !== null && run !== null && (
+                <EvpSpectrum
+                  key={run.key}
+                  evp={evp}
+                  playheadStep={frame?.beat?.stepIndex ?? -1}
+                  playing={playing}
+                />
+              )}
+            </div>
+          )}
         </div>
 
-        {callers.length > 0 && (
-          <label className="replay__field">
-            <span>Caller</span>
-            <select
-              value={selection.personaId ?? ""}
-              onChange={(event) => change(selectCaller(runs, selection, event.target.value))}
-            >
-              {callers.map((caller) => (
-                <option key={caller.personaId} value={caller.personaId}>
-                  {caller.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        {runCount > 1 && (
-          <label className="replay__field">
-            <span>Run</span>
-            <select
-              value={selection.runIndex}
-              onChange={(event) => change(selectRun(runs, selection, Number(event.target.value)))}
-            >
-              {modeRuns.map((modeRun, i) => (
-                <option key={i} value={i}>
-                  {modeRun.source === "upload" ? `Run ${i + 1}/${runCount} · uploaded` : `Run ${i + 1}/${runCount}`}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        {report !== null && (
-          <>
-            <button type="button" className="replay__button" onClick={onPlayPause} disabled={timeline.length === 0}>
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button type="button" className="replay__button" onClick={onStep} disabled={lastBeat}>
-              Step
-            </button>
-            <div className="replay__group" role="group" aria-label="Speed">
-              {UI_CONFIG.replay.speeds.map((speed) => (
-                <button
-                  key={speed}
-                  type="button"
-                  className="replay__button"
-                  aria-pressed={player.speed === speed}
-                  onClick={onSpeed(speed)}
+        {ready && (
+          <div className="stage__studio">
+            {/* Never overlaps the phone: a reserved slot above it, hidden from assistive technology. */}
+            <div className="toast-slot" aria-hidden="true">
+              {toast !== null && (
+                <div
+                  key={toast.key}
+                  className={`toast toast--${selection.mode}`}
+                  style={{ "--toast-ms": `${UI_CONFIG.replay.toastMs}ms` } as CSSProperties}
                 >
-                  {`${speed}x`}
+                  <p className="toast__meta">
+                    <span className="toast__name">{toast.name}</span>
+                    <span className="toast__sep">·</span>
+                    <span>{toast.network}</span>
+                    <span className="toast__sep">·</span>
+                    <span className="toast__keys">{`[${toast.thought.keys}]`}</span>
+                  </p>
+                  <p className="toast__text" lang={lang}>
+                    {toast.thought.text}
+                  </p>
+                </div>
+              )}
+            </div>
+            <Phone
+              layout={layout}
+              lcd={frame.lcd}
+              bars={frame.bars}
+              maxBars={UI_CONFIG.signal.maxBars}
+              pulse={frame.pulse}
+              pulseTransitionMs={pulseTransitionMs}
+              dead={frame.dead}
+              stamp={frame.stamp}
+              press={frame.press}
+              autoPageMs={UI_CONFIG.lcd.pageFlipMs / player.speed}
+              interactive={false}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* The bolted control deck. It doubles as the Drop_Zone for one run.json. */}
+      <div className={deckClass} {...upload.dropZoneProps}>
+        {report !== null && <Tuner timeline={timeline} cursor={player.cursor} onSeek={onSeek} />}
+
+        <div className="deck__row">
+          <div className="deck__cluster">
+            <span className="deck__engrave" aria-hidden="true">
+              Bank
+            </span>
+            <div className="replay__group" role="group" aria-label="Bank mode">
+              {(["broken", "fixed"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`replay__button replay__button--${mode}`}
+                  aria-pressed={selection.mode === mode}
+                  onClick={() => change(selectMode(runs, selection, mode))}
+                >
+                  {MODE_LABELS[mode]}
                 </button>
               ))}
             </div>
-          </>
-        )}
+          </div>
 
-        <UploadControl upload={upload} />
+          {callers.length > 0 && (
+            <div className="deck__cluster deck__cluster--presets">
+              <span className="deck__engrave" aria-hidden="true">
+                Caller preset
+              </span>
+              <div className="replay__group deck__presets" role="group" aria-label="Caller">
+                {callers.map((caller) => {
+                  const network = runsFor(runs, selection.mode, caller.personaId)[0]?.report.phoneConfig.network.name;
+                  return (
+                    <button
+                      key={caller.personaId}
+                      type="button"
+                      className="replay__button preset"
+                      aria-pressed={selection.personaId === caller.personaId}
+                      onClick={() => change(selectCaller(runs, selection, caller.personaId))}
+                    >
+                      <span className="preset__name">{caller.name}</span>
+                      {network !== undefined && (
+                        <>
+                          <span className="preset__sep" aria-hidden="true">
+                            {" · "}
+                          </span>
+                          <span className="preset__network">{networkLabel(network)}</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {runCount > 1 && (
+            <label className="replay__field">
+              <span className="deck__engrave">Run</span>
+              <select
+                value={selection.runIndex}
+                onChange={(event) => change(selectRun(runs, selection, Number(event.target.value)))}
+              >
+                {modeRuns.map((modeRun, i) => (
+                  <option key={i} value={i}>
+                    {modeRun.source === "upload" ? `Run ${i + 1}/${runCount} · uploaded` : `Run ${i + 1}/${runCount}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {report !== null && (
+            <div className="deck__cluster">
+              <span className="deck__engrave" aria-hidden="true">
+                Transport
+              </span>
+              <div className="deck__transport">
+                <button
+                  type="button"
+                  className="replay__button replay__button--primary"
+                  onClick={onPlayPause}
+                  disabled={timeline.length === 0}
+                >
+                  {playing ? "Pause" : "Play"}
+                </button>
+                <button type="button" className="replay__button" onClick={onStep} disabled={lastBeat}>
+                  Step
+                </button>
+                <div className="replay__group" role="group" aria-label="Speed">
+                  {UI_CONFIG.replay.speeds.map((speed) => (
+                    <button
+                      key={speed}
+                      type="button"
+                      className="replay__button replay__button--speed"
+                      aria-pressed={player.speed === speed}
+                      onClick={onSpeed(speed)}
+                    >
+                      {`${speed}x`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="deck__upload">
+            <UploadControl upload={upload} />
+          </div>
+        </div>
       </div>
 
-      {report === null || frame === null || layout === null ? (
-        <p className="notice">{`No ${MODE_LABELS[selection.mode].toLowerCase()} runs loaded.`}</p>
-      ) : (
-        <div className="replay__stage">
-          <Phone
-            layout={layout}
-            lcd={frame.lcd}
-            bars={frame.bars}
-            maxBars={UI_CONFIG.signal.maxBars}
-            pulse={frame.pulse}
-            pulseTransitionMs={pulseTransitionMs}
-            dead={frame.dead}
-            stamp={frame.stamp}
-            press={frame.press}
-            autoPageMs={UI_CONFIG.lcd.pageFlipMs / player.speed}
-            interactive={false}
-          />
-          <div className="replay__side">
-            <ThoughtPanel thoughts={frame.thoughts} lang={lang} />
-            {frame.ending !== null && <EndingCard ending={frame.ending} personaName={report.persona.name} pin={pin} />}
-          </div>
+      {/* Forensic dossier, back on gallery white: this call's transcript beside the committed-run scorecard. */}
+      {(frame !== null || scorecard !== undefined) && (
+        <div className="dossier">
+          {frame !== null && (
+            <div className="dossier__thoughts">
+              <ThoughtPanel thoughts={frame.thoughts} lang={lang} />
+            </div>
+          )}
+          {scorecard !== undefined && <div className="dossier__scorecard">{scorecard}</div>}
         </div>
       )}
 
@@ -369,6 +554,109 @@ export function ReplayTab({ library, matrix, active = true }: ReplayTabProps) {
 
       <PbtMatrix view={matrix} />
     </div>
+  );
+}
+
+interface TunerProps {
+  readonly timeline: readonly Beat[];
+  /** The player cursor: -1 before the first Beat. */
+  readonly cursor: number;
+  /** Called with the Beat to jump to; -1 goes back to before the first Beat. */
+  readonly onSeek: (cursor: number) => void;
+}
+
+const tickClass = (beat: Beat): string =>
+  beat.kind === "show" ? "tuner__tick" : beat.call ? "tuner__tick tuner__tick--call" : "tuner__tick tuner__tick--key";
+
+/**
+ * Beat-Tuner: one tick per Beat (tall amber ticks for a dial or redial, medium ticks for a
+ * keypress, short ticks for a screen) and a sodium-amber needle at (cursor + 1) / length.
+ * A native range input lies over the rail, so a click, a drag or the arrow keys seek.
+ */
+export function Tuner({ timeline, cursor, onSeek }: TunerProps) {
+  const n = timeline.length;
+  const position = Math.min(Math.max(cursor + 1, 0), n);
+  const needle = n === 0 ? 0 : (position / n) * 100;
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  const percent = (value: number): string => `${Number(value.toFixed(3))}%`;
+  return (
+    <div className="tuner">
+      <span className="deck__engrave tuner__label" aria-hidden="true">
+        Beat tuner
+      </span>
+      <div className="tuner__track">
+        <input
+          className="tuner__input"
+          type="range"
+          min={0}
+          max={n}
+          step={1}
+          value={position}
+          disabled={n === 0}
+          aria-label="Replay position"
+          aria-valuetext={position === 0 ? "Before the first beat" : `Beat ${position} of ${n}`}
+          onChange={(event) => onSeek(Number(event.target.value) - 1)}
+        />
+        <div className="tuner__rail" aria-hidden="true">
+          <div className="tuner__scale">
+            {timeline.map((beat, index) => (
+              <span key={index} className={tickClass(beat)} style={{ left: percent(((index + 1) / n) * 100) }} />
+            ))}
+            <span className="tuner__needle" style={{ left: percent(needle) }} />
+          </div>
+        </div>
+      </div>
+      <span className="tuner__readout" aria-hidden="true">{`${pad(position)} / ${pad(n)}`}</span>
+    </div>
+  );
+}
+
+interface EvpSpectrumProps {
+  readonly evp: RunEvp;
+  /** Step of the Beat on screen; -1 before the first Beat. */
+  readonly playheadStep: number;
+  readonly playing: boolean;
+}
+
+/** The formula behind the readout, for the tooltip and assistive technology. */
+export function evpCaption(evp: RunEvp): string {
+  if (evp.total === 0) return `No proven receipts across ${evp.steps} steps. The line is calm.`;
+  const receipts = `${evp.receipts} proven ${evp.receipts === 1 ? "receipt" : "receipts"}`;
+  return `${receipts} × (1 + reply stress against the ${evp.deadlineMs / 1000} s deadline), across ${evp.steps} steps. Crimson: proven receipts. Amber: reply-stress weight.`;
+}
+
+/**
+ * EVP Spectrum of the selected run (see replay/evp.ts for what each bar measures). Every
+ * band shows from the start: proven receipts in crimson with the reply-stress weight in
+ * amber on top. The band under the playhead breathes while playing. A run without a proven
+ * receipt is flat and calm at 0.0. The formula lives in the tooltip and in hidden text.
+ */
+export function EvpSpectrum({ evp, playheadStep, playing }: EvpSpectrumProps) {
+  const calm = evp.total === 0;
+  const caption = evpCaption(evp);
+  return (
+    <section className={calm ? "evp evp--calm" : "evp evp--haunted"} aria-label="EVP spectrum" title={caption}>
+      <div className="evp__head">
+        <h2 className="eyebrow">EVP spectrum</h2>
+        <p className="evp__readout">{evp.total.toFixed(1)}</p>
+      </div>
+      <div className="evp__bars" aria-hidden="true">
+        {evp.bands.map((band, index) => {
+          const silent = band.signal === 0;
+          const live = playing && !silent && band.firstStep <= playheadStep && playheadStep <= band.lastStep;
+          const className = silent ? "evp__bar evp__bar--silent" : live ? "evp__bar evp__bar--live" : "evp__bar";
+          // Share of the bar drawn as proven receipts (crimson); the rest is reply-stress weight (amber).
+          const split = silent ? 1 : band.receipts / band.signal;
+          const style = {
+            "--evp-level": band.level.toFixed(3),
+            "--evp-split": `${(split * 100).toFixed(1)}%`,
+            "--evp-i": index,
+          } as CSSProperties;
+          return <span key={index} className={className} style={style} />;
+        })}
+      </div>
+      <p className="sr-only">{caption}</p>
+    </section>
   );
 }
 
@@ -402,15 +690,21 @@ export interface ThoughtPanelProps {
   readonly lang: string | undefined;
 }
 
-/** One line per thought: the keys pressed, then the caller's masked words. */
+/** One line per thought: the keys pressed, then the caller's masked words. The newest stays in view. */
 export function ThoughtPanel({ thoughts, lang }: ThoughtPanelProps) {
+  const list = useRef<HTMLOListElement | null>(null);
+  const count = thoughts.length;
+  useEffect(() => {
+    const element = list.current;
+    if (element !== null) element.scrollTop = element.scrollHeight;
+  }, [count]);
   return (
     <section className="thoughts" aria-label="Caller thoughts">
       <h2 className="thoughts__title">Caller thoughts</h2>
       {thoughts.length === 0 ? (
         <p className="thoughts__empty">No thoughts yet.</p>
       ) : (
-        <ol className="thoughts__list">
+        <ol className="thoughts__list" ref={list}>
           {thoughts.map((thought) => (
             <li key={thought.stepIndex} className="thoughts__line">
               <span className="thoughts__keys">{thought.keys}</span>
@@ -432,7 +726,7 @@ export interface VerdictCardsProps {
 /**
  * Every Verdict of the run with the verdict the run recorded: hauntings first, then
  * whispers, each group in Verdict order under a heading with its count. Nothing is
- * promoted, demoted or hidden.
+ * promoted, demoted or hidden. On wide screens the two groups sit side by side.
  */
 export function VerdictCards({ report }: VerdictCardsProps) {
   const clipboard: ClipboardLike | undefined = typeof navigator === "undefined" ? undefined : navigator.clipboard;
@@ -454,14 +748,18 @@ export function VerdictCards({ report }: VerdictCardsProps) {
 
   return (
     <section className="report" aria-label="Report cards">
-      <h2 className="report__heading">{`Proven hauntings (${hauntings.length})`}</h2>
-      {hauntings.map((haunting, index) => (
-        <HauntingCard key={`haunting-${index}`} haunting={haunting} trace={report.trace} clipboard={clipboard} />
-      ))}
-      <h2 className="report__heading">{`Unproven whispers (${whispers.length})`}</h2>
-      {whispers.map((whisper, index) => (
-        <WhisperCard key={`whisper-${index}`} whisper={whisper} pin={pin} />
-      ))}
+      <div className="report__column report__column--proven">
+        <h2 className="report__heading">{`Proven hauntings (${hauntings.length})`}</h2>
+        {hauntings.map((haunting, index) => (
+          <HauntingCard key={`haunting-${index}`} haunting={haunting} trace={report.trace} clipboard={clipboard} />
+        ))}
+      </div>
+      <div className="report__column report__column--unproven">
+        <h2 className="report__heading">{`Unproven whispers (${whispers.length})`}</h2>
+        {whispers.map((whisper, index) => (
+          <WhisperCard key={`whisper-${index}`} whisper={whisper} pin={pin} />
+        ))}
+      </div>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { DEFAULT_BANK_CONFIG } from "@ghost-callers/haunted-bank/engine";
 import type { BankMode, Debit, LedgerState } from "@ghost-callers/haunted-bank/engine";
 import { PROTOCOL_CONFIG_METADATA } from "@ghost-callers/protocol";
+import { Contours } from "../Contours.js";
 import { isDtmfKey } from "../audio/dtmf.js";
 import { useSound } from "../audio/SoundContext.js";
 import { UI_CONFIG } from "../config.js";
@@ -187,80 +188,97 @@ export function DialTab({ active = true }: DialTabProps) {
 
   return (
     <div className="dial">
-      <div className="dial__stage">
-        {active && (
-          <Phone
-            layout={layout}
-            lcd={lcd}
-            bars={UI_CONFIG.signal.maxBars}
-            maxBars={UI_CONFIG.signal.maxBars}
-            pulse={pulse}
-            pulseTransitionMs={0}
-            dead={isExpired(state)}
-            stamp={null}
-            press={null}
-            autoPageMs={null}
-            interactive
-            onKey={onKey}
-          />
-        )}
-
-        <div className="dial__side">
-          <section className="dial__panel" aria-label="How to dial">
-            <h2 className="dial__title">How to dial</h2>
-            <ol className="dial__steps">
-              <li>{`Type ${UI_CONFIG.serviceCode} on the keypad and press Call.`}</li>
-              <li>Type a menu number and press Call to answer each screen.</li>
-              <li>Clear deletes a key, End hangs up, and the arrows scroll long screens.</li>
-              <li>Your keyboard works too: digits, * and #, Enter, Backspace, Escape and the arrows.</li>
-            </ol>
-            <p className="dial__hint">{DIAL_PIN_HINT}</p>
-          </section>
-
-          <section className="dial__panel" aria-label="Bank mode">
-            <h2 className="dial__title">Bank mode</h2>
-            <div className="replay__group" role="group" aria-label="Bank mode">
-              {(["broken", "fixed"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className="replay__button"
-                  aria-pressed={state.mode === mode}
-                  onClick={onMode(mode)}
-                >
-                  {MODE_LABELS[mode]}
-                </button>
-              ))}
-            </div>
-            <p className="dial__note">Switching mode ends the call and keeps the ledger.</p>
-          </section>
-
-          <section className="dial__panel" aria-label="Test ledger">
-            <h2 className="dial__title">Test ledger</h2>
-            <p className="dial__line">{`Account ${UI_CONFIG.dial.phoneNumber}`}</p>
-            <p className="dial__line">{`Balance: ${ledger.balance ?? "unknown"}`}</p>
-            {ledger.debits.length === 0 ? (
-              <p className="dial__line">No debits yet.</p>
-            ) : (
-              <ul className="dial__debits">
-                {ledger.debits.map((row) => (
-                  <li key={row.id} className="dial__debit">
-                    {`${row.id} ${row.amount} to ${row.payee} in ${row.sessionId}`}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="dial__note">Synthetic accounts, held in this page only.</p>
-          </section>
-
-          <section className="dial__panel" aria-label="Last reply">
-            <h2 className="dial__title">Last reply</h2>
-            <p className="dial__line">{replyTimeLine(state.lastReplyMs, DEFAULT_BANK_CONFIG.replyDeadlineMs)}</p>
-            <p className="dial__notice" role="status">
-              {state.notice ?? ""}
+      <div className="stage dial__stage">
+        <Contours />
+        <div className="stage__editorial dial__side">
+          <div className="stage__intro">
+            <h2 className="stage__headline">{`Dial ${UI_CONFIG.serviceCode} yourself.`}</h2>
+            <p className="stage__lede">
+              The Haunted Bank&apos;s menu runs right here in your browser. Press the keys and feel every planted bug,
+              or switch to the fixed bank on the deck below.
             </p>
-          </section>
+          </div>
+
+          <div className="dial__panels">
+            <section className="dial__panel" aria-label="How to dial">
+              <h2 className="dial__title">How to dial</h2>
+              <ol className="dial__steps">
+                <li>{`Type ${UI_CONFIG.serviceCode} on the keypad and press Call.`}</li>
+                <li>Type a menu number and press Call to answer each screen.</li>
+                <li>Clear deletes a key, End hangs up, and the arrows scroll long screens.</li>
+                <li>Your keyboard works too: digits, * and #, Enter, Backspace, Escape and the arrows.</li>
+              </ol>
+              <p className="dial__hint">{DIAL_PIN_HINT}</p>
+            </section>
+
+            <div className="dial__stack">
+              <section className="dial__panel" aria-label="Test ledger">
+                <h2 className="dial__title">Test ledger</h2>
+                <p className="dial__line">{`Account ${UI_CONFIG.dial.phoneNumber}`}</p>
+                <p className="dial__line">{`Balance: ${ledger.balance ?? "unknown"}`}</p>
+                {ledger.debits.length === 0 ? (
+                  <p className="dial__line">No debits yet.</p>
+                ) : (
+                  <ul className="dial__debits">
+                    {ledger.debits.map((row) => (
+                      <li key={row.id} className="dial__debit">
+                        {`${row.id} ${row.amount} to ${row.payee} in ${row.sessionId}`}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="dial__note">Synthetic accounts, held in this page only.</p>
+              </section>
+
+              <section className="dial__panel" aria-label="Last reply">
+                <h2 className="dial__title">Last reply</h2>
+                <p className="dial__line">{replyTimeLine(state.lastReplyMs, DEFAULT_BANK_CONFIG.replyDeadlineMs)}</p>
+                <p className="dial__notice" role="status">
+                  {state.notice ?? ""}
+                </p>
+              </section>
+            </div>
+          </div>
         </div>
+
+        <div className="stage__studio">
+          {active && (
+            <Phone
+              layout={layout}
+              lcd={lcd}
+              bars={UI_CONFIG.signal.maxBars}
+              maxBars={UI_CONFIG.signal.maxBars}
+              pulse={pulse}
+              pulseTransitionMs={0}
+              dead={isExpired(state)}
+              stamp={null}
+              press={null}
+              autoPageMs={null}
+              interactive
+              onKey={onKey}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="dial__deck">
+        <section className="dial__panel dial__panel--deck" aria-label="Bank mode">
+          <h2 className="deck__engrave">Bank mode</h2>
+          <div className="replay__group" role="group" aria-label="Bank mode">
+            {(["broken", "fixed"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={`replay__button replay__button--${mode}`}
+                aria-pressed={state.mode === mode}
+                onClick={onMode(mode)}
+              >
+                {MODE_LABELS[mode]}
+              </button>
+            ))}
+          </div>
+          <p className="dial__note">Switching mode ends the call and keeps the ledger.</p>
+        </section>
       </div>
     </div>
   );

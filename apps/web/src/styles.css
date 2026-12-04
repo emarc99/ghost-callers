@@ -1,53 +1,86 @@
 /*
- * Palette. Inside the LCD only --lcd-bg and --lcd-ink are used.
- * No @import of a package and no url() to another origin: the VT323 font
- * arrives through @fontsource/vt323/400.css, imported once in main.tsx.
+ * Harmattan Eclipse.
+ *
+ * A luminous gallery-white exhibition (--gallery #fcfcfd, --paper #ffffff, ink #090a0d) bolted
+ * onto a pitch-obsidian control deck (#090b11) lit in Lagos sodium amber (#ff9f1c). Crimson
+ * marks the broken bank and proven hauntings; emerald marks the fixed bank and exorcisms.
+ *
+ * Inside the LCD only --lcd-bg and --lcd-ink are used. Flat rules only, no @import and no
+ * url() to another origin: VT323, Space Grotesk and JetBrains Mono arrive through @fontsource
+ * CSS imported once in main.tsx, and the GSM contours are an inline SVG in JSX.
+ *
+ * Contrast, on --gallery #fcfcfd (L 0.974) unless noted:
+ * - ink #090a0d 19.4:1; slate #525866 6.9:1; slate-soft #64748b 4.6:1 (all >= 4.5:1 text).
+ * - crimson #e11d48 4.6:1, so it is fine for text. Emerald #059669 is 3.7:1 and amber-deep
+ *   #d97706 is 3.1:1, so both are used only for numerals of 24px and up, rules and bars;
+ *   small emerald text uses --emerald-ink #047857 at 5.4:1.
+ * - On the deck #090b11 (L 0.003): deck-ink #f6f3ec 17.8:1, deck-muted 7.6:1, amber 9.6:1.
+ *   Ink #090a0d on the amber Play face is 9.6:1 and on the emerald Fixed face 5.2:1; white on
+ *   the crimson Broken face is 4.7:1.
  */
 :root {
   --lcd-bg: #9bbc0f;
   --lcd-ink: #0f380f;
 
-  --page-bg: #f2f0ea;
-  --page-ink: #1d1d1b;
-  --chassis-bg: #3b3f3a;
-  --chassis-edge: #262925;
-  --key-bg: #d8d6cf;
-  --key-ink: #1d1d1b;
-  --key-lit: #f2d16b;
-  --link: #0b4f9c;
+  /* Gallery */
+  --gallery: #fcfcfd;
+  --paper: #ffffff;
+  --ink: #090a0d;
+  --slate: #525866;
+  --slate-soft: #64748b;
+  --rule: #e5e7eb;
+  --rule-strong: #cbd5e1;
+  --contour: #e5e8ef;
+
+  /* Semantic accents */
+  --crimson: #e11d48;
+  --emerald: #059669;
+  --emerald-ink: #047857;
+  --amber: #ff9f1c;
+  --amber-deep: #d97706;
+
+  /* Bolted control deck */
+  --deck: #090b11;
+  --deck-edge: #090a0d;
+  --deck-well: #05060a;
+  --deck-ink: #f6f3ec;
+  --deck-muted: rgba(246, 243, 236, 0.64);
+  --deck-rule: rgba(255, 255, 255, 0.12);
+  --deck-key: #12141b;
+  --deck-key-hi: #1b1e27;
+  --deck-control: 2.625rem;
 
   /*
-   * Scorecard accents and ending faces, all Page_Chrome. Their pairs and ratios are
-   * recorded beside the rules that use them.
+   * Phone: dark-graphite casing and keys. The bevel, bezel and grille shades carry no text
+   * and no meaning, so they are exempt from the 3:1 non-text contrast rule. Never use them
+   * inside the LCD.
    */
-  --accent-broken: #a3152a;
-  --accent-fixed: #0b6b3a;
-  --stone-face: #2e302c;
-  --rest-bg: #e6f2e9;
-  --rest-ink: #0a4d2a;
+  --graphite-hi: #363b44;
+  --graphite: #23272e;
+  --graphite-lo: #16181d;
+  --graphite-edge: #0b0c0f;
+  --bezel-bg: #0b0d10;
+  --bezel-line: #15181d;
+  --grille-dot: #050607;
+  --key-ink: #d6dce5;
+  --key-call: #4ade80;
+  --key-end: #f87171;
 
-  /*
-   * Decorative shades for the chassis bevel, the LCD bezel and its scanlines, the speaker
-   * grille, the keycap edges and the tombstone's carved bevel. They carry no text and no
-   * meaning, so they are exempt from the 3:1 non-text contrast rule. Never use them inside
-   * the LCD.
-   */
-  --chassis-bevel-hi: #5c6259;
-  --chassis-bevel-lo: #1f221e;
-  --bezel-bg: #1c1f1b;
-  --bezel-line: #272b26;
-  --grille-dot: #151714;
-  --key-edge-hi: #f7f6f2;
-  --key-edge-lo: #b3b0a8;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 
-  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
+  /* Side padding that keeps content in an 80rem column while backgrounds run edge to edge. */
+  --gutter: max(1.25rem, calc((100% - 80rem) / 2));
 
   --fade-ms: 1200ms;
-  --rise-ms: 900ms;
+  --rise-ms: 700ms;
   --beat-ms: 1000ms;
   --press-ms: 120ms;
+  --glide-ms: 360ms;
 }
+
+/* Base */
 
 *,
 *::before,
@@ -57,68 +90,637 @@
 
 body {
   margin: 0;
-  background: var(--page-bg);
-  color: var(--page-ink);
-  font-family: var(--font-system);
-  line-height: 1.45;
+  background: var(--gallery);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(255, 159, 28, 0.32);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .app {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-.app__title {
-  margin: 0 0 0.75rem;
-  font-size: 1.5rem;
-}
-
-/* Tabs */
-.tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 2px solid var(--chassis-edge);
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-.tabs__tab {
-  font: inherit;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--chassis-edge);
-  border-bottom: none;
-  border-radius: 0.5rem 0.5rem 0 0;
-  background: var(--key-bg);
-  color: var(--key-ink);
-  cursor: pointer;
-}
-
-.tabs__tab[aria-selected="true"] {
-  background: var(--chassis-bg);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.tabs__tab:focus-visible,
-.footer a:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
+main {
+  flex: 1 0 auto;
 }
 
 .panel {
-  padding: 1rem 0;
+  padding: 0;
 }
 
 .panel[hidden] {
   display: none;
 }
 
-/* Plain rounded chassis: no logo, no brand text */
+.notice {
+  margin: 0;
+  color: var(--slate);
+  font-style: italic;
+}
+
+.notice--loading {
+  padding: 3rem var(--gutter);
+}
+
+/* Top bar: wordmark and service code, flat underline tabs on the bar's bottom edge, sound. */
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: 2rem;
+  min-height: 3.5rem;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: baseline;
+  align-self: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.topbar__title {
+  margin: 0;
+  font: 700 1.0625rem/1 var(--font-display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.topbar__code {
+  color: var(--slate);
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 2rem;
+  justify-self: center;
+}
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.125rem;
+  border: 0;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--slate);
+  font: 500 0.9375rem/1.2 var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.tabs__tab:hover {
+  color: var(--ink);
+}
+
+.tabs__tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.tabs__tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.topbar__sound {
+  align-self: center;
+  justify-self: end;
+}
+
+/* Sound toggle: a sharp hairline key. The words carry the state. */
+.mute-toggle {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.mute-toggle[aria-pressed="true"] {
+  color: var(--slate);
+}
+
+.mute-toggle:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.mute-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.mute-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Upper exhibition stage: editorial column on the left, the phone studio on the right. */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: stretch;
+  gap: 2rem 4rem;
+  padding: 1.75rem var(--gutter) 1.5rem;
+  background: var(--gallery);
+}
+
+/* Pale GSM coverage contours, inline SVG, never hit-testable. */
+.contours {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--gutter) - 17rem);
+  z-index: 0;
+  width: 56rem;
+  height: 56rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.contours__ring {
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1;
+}
+
+.contours__ring--dashed {
+  stroke-dasharray: 3 7;
+}
+
+.contours__axis {
+  stroke: var(--contour);
+  stroke-width: 1;
+  stroke-dasharray: 1 9;
+}
+
+.contours__site {
+  fill: var(--contour);
+}
+
+.stage__editorial,
+.stage__studio {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.stage__editorial {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.stage__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.eyebrow,
+.thoughts__title,
+.dial__title {
+  margin: 0;
+  color: var(--slate);
+  font: 600 0.6875rem/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.stage__headline {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--ink);
+  font: 700 clamp(2.75rem, 6vw, 5.5rem)/0.92 var(--font-display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.stage__lede {
+  margin: 0;
+  max-width: 35rem;
+  color: var(--slate);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/*
+ * The hero band: Exorcism Delta beside the EVP Spectrum, one hairline above both. It rests on
+ * the stage floor, level with the phone, so the ending callout lands in the space above it
+ * without moving the band.
+ */
+.telemetry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: 1.5rem 3rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.telemetry > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* Label on the hairline beside the EVP label; number and summary on the bars' baseline. */
+.delta {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: 0.55rem;
+  min-width: 0;
+}
+
+.delta > .delta__headline {
+  align-self: end;
+}
+
+.delta__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  margin: 0.15rem 0 0;
+  font: 700 3.5rem/0.95 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+.delta__from {
+  color: var(--crimson);
+}
+
+.delta__to {
+  color: var(--emerald);
+}
+
+.delta__headline .delta__arrow {
+  color: var(--rule-strong);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.delta__summary {
+  margin: 0;
+  color: var(--slate);
+  font: 500 0.75rem/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.delta__summary .delta__arrow {
+  color: var(--slate-soft);
+}
+
+/* EVP Spectrum: proven receipts in crimson, the reply-stress weight on top in amber. */
+.evp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* Label level with the delta label under the hairline; the readout hangs from the same line. */
+.evp__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.evp__readout {
+  margin: 0;
+  font: 700 2.125rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.evp--haunted .evp__readout {
+  color: var(--crimson);
+}
+
+.evp--calm .evp__readout {
+  color: var(--emerald);
+}
+
+.evp__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3125rem;
+  height: 7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.evp__bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--evp-level, 0) * 100%);
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(
+    to top,
+    var(--crimson) 0 calc(var(--evp-split, 100%) - 1px),
+    transparent calc(var(--evp-split, 100%) - 1px) var(--evp-split, 100%),
+    var(--amber-deep) var(--evp-split, 100%) 100%
+  );
+  transform-origin: bottom;
+  animation: evp-rise 640ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--evp-i, 0) * 35ms) both;
+}
+
+.evp__bar--silent {
+  height: 2px;
+  background: var(--rule-strong);
+}
+
+/* The band under the playhead breathes while playing. evp-rise stays first, so it never restarts. */
+.evp__bar--live {
+  animation:
+    evp-rise 640ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--evp-i, 0) * 35ms) both,
+    evp-breathe 1100ms ease-in-out infinite;
+}
+
+/* No proven receipt anywhere: a calm, flat emerald line. */
+.evp--calm .evp__bar {
+  height: 0.25rem;
+  background: var(--emerald);
+}
+
+/* Ending verdict: a light editorial callout with a 3px left rule, never a filled box. */
+.card {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.card p {
+  margin: 0;
+}
+
+.tombstone {
+  border-left: 3px solid var(--crimson);
+  text-align: left;
+}
+
+/* Eyebrow labels with empty alternative text, so assistive technology reads only the card text. */
+.tombstone::before,
+.card--rest::before,
+.card--neutral::before {
+  display: block;
+  margin-bottom: 0.4rem;
+  font: 600 0.6875rem/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tombstone::before {
+  content: "Tombstone";
+  content: "Tombstone" / "";
+  color: var(--crimson);
+}
+
+.card--rest::before {
+  content: "Exorcised";
+  content: "Exorcised" / "";
+  color: var(--emerald-ink);
+}
+
+.card--neutral::before {
+  content: "Inconclusive";
+  content: "Inconclusive" / "";
+  color: var(--slate);
+}
+
+.tombstone__epitaph {
+  font: 500 1.125rem/1.4 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.card--rest {
+  border-left: 3px solid var(--emerald);
+}
+
+.card__stamp {
+  color: var(--emerald-ink);
+  font: 700 0.875rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.card .card__rest {
+  margin-top: 0.3rem;
+  color: var(--ink);
+  font: 500 1.0625rem/1.4 var(--font-display);
+}
+
+.card--neutral {
+  border-left: 3px solid var(--slate-soft);
+}
+
+/* Phone studio: a compact toast slot above the phone, never over it. */
+
+.stage__studio {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/*
+ * The replay studio reserves the tallest built-in phone (a large-text LCD), so switching
+ * caller never moves the deck under the pointer. The phone rests on the floor; the toast
+ * slot stays at the top.
+ */
+.replay .stage__studio {
+  min-height: 35.875rem;
+}
+
+/* Soft floor shadow under the phone. Out of flow, so it adds no height. */
+.chassis::after {
+  content: "";
+  position: absolute;
+  bottom: -1rem;
+  left: 50%;
+  z-index: -1;
+  width: 15rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(9, 10, 13, 0.22), rgba(9, 10, 13, 0) 70%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast-slot {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 3.5rem;
+}
+
+.toast {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.75rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--crimson);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 10px 24px -16px rgba(9, 10, 13, 0.4),
+    0 1px 0 rgba(9, 10, 13, 0.04);
+  animation: toast-life var(--toast-ms, 3500ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.toast--fixed {
+  border-left-color: var(--emerald);
+}
+
+.toast__meta {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 0.15rem;
+  overflow: hidden;
+  color: var(--slate);
+  font: 600 0.6875rem/1.3 var(--font-mono);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.toast__name,
+.toast__keys {
+  color: var(--ink);
+}
+
+.toast__sep {
+  color: var(--rule-strong);
+}
+
+.toast__text {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 500 0.875rem/1.35 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Sculpted dark-graphite casing, CSS only: a lit top edge, a shaded base, a hairline outer
+ * edge and a layered studio shadow onto the gallery white. No gloss, logo, brand text or
+ * device silhouette. The 0.75rem side padding leaves room for the bezel ring while the LCD
+ * text keeps its full 13rem line width (17rem - 2 x 1px edge - 2 x 0.75rem = 15.375rem,
+ * minus 2 x 0.5rem bezel and 2 x 0.5rem LCD padding = 13.375rem).
+ */
 .chassis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   width: 17rem;
-  padding: 1.25rem 1rem 1.5rem;
-  border: 3px solid var(--chassis-edge);
-  border-radius: 2rem;
-  background: var(--chassis-bg);
+  padding: 0.875rem 0.75rem 1rem;
+  border: 1px solid var(--graphite-edge);
+  border-radius: 1.75rem;
+  background: linear-gradient(165deg, var(--graphite-hi) 0%, var(--graphite) 40%, var(--graphite-lo) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    0 1px 1px rgba(9, 10, 13, 0.16),
+    0 6px 12px -4px rgba(9, 10, 13, 0.2),
+    0 22px 38px -16px rgba(9, 10, 13, 0.34),
+    0 50px 80px -40px rgba(9, 10, 13, 0.42);
+}
+
+/* Speaker slot: two rows of round holes from one tiled gradient, no image file */
+.speaker-grille {
+  align-self: center;
+  width: 6.5rem;
+  height: 0.5rem;
+  background-image: radial-gradient(circle, var(--grille-dot) 0 42%, transparent 46%);
+  background-size: 0.25rem 0.25rem;
+  background-repeat: space;
+}
+
+/*
+ * Recessed bezel around the LCD, drawn outside .lcd: a near-black frame sunk under the upper
+ * rim with a faint lower lip. Its ::before draws faint horizontal scanlines across the bezel
+ * only. The .lcd stacks above that layer (z-index 1 over 0, isolated here) and its opaque flat
+ * --lcd-bg covers the lines, so nothing translucent is ever drawn over the screen.
+ */
+.lcd-bezel {
+  position: relative;
+  isolation: isolate;
+  padding: 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--bezel-bg);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.05),
+    0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.lcd-bezel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, var(--bezel-line) 0 1px, transparent 1px 3px);
+  pointer-events: none;
 }
 
 /* LCD: the only place VT323 is used, and only the two LCD colours */
@@ -172,330 +774,6 @@ body {
   100% {
     transform: scale(1);
   }
-}
-
-/* Tombstone rises in */
-.tombstone--rise {
-  animation: tombstone-rise var(--rise-ms) ease-out both;
-}
-
-@keyframes tombstone-rise {
-  from {
-    transform: translateY(2rem);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-/* Exorcism Diff banner, notices and the PBT matrix: page chrome, outside the LCD */
-.banner {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
-}
-
-.banner__line,
-.banner__source,
-.notice {
-  margin: 0.15rem 0;
-}
-
-.banner__line {
-  font-weight: 600;
-}
-
-.banner__source {
-  font-size: 0.875rem;
-}
-
-.banner__skipped {
-  margin-top: 0.35rem;
-  font-size: 0.875rem;
-}
-
-.banner__skipped ul {
-  margin: 0.25rem 0 0;
-  padding-left: 1.25rem;
-}
-
-/*
- * Exorcism Diff scorecard: one Mode_Panel per Bank_Mode, side by side, stacked below 40rem.
- * The BROKEN and FIXED text labels carry the meaning; the accent bar only supports them.
- * The panels sit on the #d8d6cf banner face, so each boundary is checked against both sides.
- * Stat_Tile value and caption: #1d1d1b on the #f2f0ea panel face is 14.82:1 (L 0.0122 vs
- * 0.8714), above the 4.5:1 WCAG AA minimum for normal text.
- * Panel border: #262925 on the #f2f0ea face is 12.92:1 (L 0.0213 vs 0.8714) and 10.12:1 on
- * the #d8d6cf banner (L 0.6720), above the 3:1 minimum for a boundary.
- * Broken accent bar: #a3152a on #f2f0ea is 6.83:1 (L 0.0849 vs 0.8714) and 5.35:1 on #d8d6cf.
- * Fixed accent bar: #0b6b3a on #f2f0ea is 5.80:1 (L 0.1089 vs 0.8714) and 4.54:1 on #d8d6cf.
- * Both bars are above the 3:1 minimum for a boundary that carries meaning.
- */
-.scorecard {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0.25rem 0 0.5rem;
-}
-
-.mode-panel {
-  min-width: 0;
-  padding: 0.6rem 0.85rem 0.7rem;
-  border: 2px solid var(--chassis-edge);
-  border-left-width: 0.6rem;
-  border-radius: 0.5rem;
-  background: var(--page-bg);
-  color: var(--page-ink);
-}
-
-.mode-panel--broken {
-  border-left-color: var(--accent-broken);
-}
-
-.mode-panel--fixed {
-  border-left-color: var(--accent-fixed);
-}
-
-.mode-panel__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.mode-panel__label {
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-/* Two rows of two tiles, so a long value such as "not measured" keeps room to wrap */
-.mode-panel__tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 0.75rem;
-  margin: 0;
-}
-
-.stat-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.stat-tile__caption {
-  color: var(--page-ink);
-  font-size: 0.8rem;
-}
-
-.stat-tile__value {
-  margin: 0;
-  color: var(--page-ink);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.mode-panel__note {
-  margin: 0.5rem 0 0;
-  color: var(--page-ink);
-  font-size: 0.875rem;
-}
-
-@media (max-width: 40rem) {
-  .scorecard {
-    grid-template-columns: 1fr;
-  }
-}
-
-.matrix {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-}
-
-.matrix > summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.matrix__table {
-  width: 100%;
-  margin-top: 0.5rem;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.matrix__table th,
-.matrix__table td {
-  padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid var(--chassis-edge);
-  text-align: left;
-  vertical-align: top;
-}
-
-.matrix__cell--caught {
-  font-weight: 600;
-}
-
-.matrix__cell--unknown {
-  font-style: italic;
-}
-
-.matrix__footer {
-  margin: 0.4rem 0 0;
-  font-size: 0.875rem;
-}
-
-/* Footer */
-.footer {
-  margin-top: 1.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--chassis-edge);
-  font-size: 0.875rem;
-}
-
-.footer a {
-  color: var(--link);
-}
-
-/* Reduced motion: show the end states without animation */
-@media (prefers-reduced-motion: reduce) {
-  .lcd--dead .lcd__ink {
-    animation: none;
-    clip-path: inset(0 0 100% 0);
-  }
-
-  .pulse--beating .pulse__glyph {
-    animation: none;
-    transform: none;
-  }
-
-  .tombstone--rise {
-    animation: none;
-    transform: none;
-  }
-
-  .lcd__drain {
-    transition: none;
-  }
-
-  /*
-   * The base .lcd__drain and .key rules sit later in this sheet with the same one-class
-   * specificity, so they would win over the plain selectors here. The keypad and track
-   * parents raise these entries above them: the drain jumps to its new width, and a lit or
-   * pressed key shows its sunk face and glow at once.
-   */
-  .pulse__track .lcd__drain {
-    transition: none;
-  }
-
-  .keypad .key,
-  .keypad .key--lit,
-  .keypad .key:active {
-    transition: none;
-  }
-}
-
-/* Mute toggle */
-.app__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.mute-toggle {
-  font: inherit;
-  padding: 0.35rem 0.8rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
-  cursor: pointer;
-}
-
-.mute-toggle[aria-pressed="true"] {
-  background: var(--chassis-bg);
-  color: #ffffff;
-}
-
-.mute-toggle:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.mute-toggle:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
-}
-
-/* Phone: chassis layout, LCD contents, keypad */
-
-/*
- * Matte slate casing, CSS only: a bevelled border (light top and left, dark bottom and
- * right), a hairline outer edge, a drop shadow onto the page and a soft inset highlight
- * and lowlight. No gloss, logo, brand text or device silhouette.
- * The 0.75rem side padding leaves room for the bezel ring while the LCD text keeps its
- * full 13rem line width (15.125rem content - 2 x 0.5rem bezel - 2 x 0.5rem LCD padding).
- */
-.chassis {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-inline: 0.75rem;
-  background: var(--chassis-bg);
-  border-color: var(--chassis-bevel-hi) var(--chassis-bevel-lo) var(--chassis-bevel-lo)
-    var(--chassis-bevel-hi);
-  box-shadow:
-    0 0 0 1px var(--chassis-edge),
-    0 0.75rem 1.25rem -0.5rem var(--chassis-edge),
-    inset 0 0.35rem 0.6rem -0.3rem var(--chassis-bevel-hi),
-    inset 0 -0.6rem 0.9rem -0.3rem var(--chassis-bevel-lo);
-}
-
-/* Speaker grille: two rows of round holes from one tiled gradient, no image file */
-.speaker-grille {
-  height: 0.8rem;
-  background-image: radial-gradient(circle, var(--grille-dot) 0 40%, transparent 42%);
-  background-size: 0.4rem 0.4rem;
-  background-repeat: space;
-}
-
-/*
- * Recessed bezel around the LCD, drawn outside .lcd: a dark frame sunk with a shadow
- * under the upper rim and a light lower lip. Its ::before draws faint horizontal
- * scanlines across the bezel only. The .lcd stacks above that layer (z-index 1 over 0,
- * isolated here) and its opaque flat --lcd-bg covers the lines, so nothing translucent
- * is ever drawn over the screen.
- */
-.lcd-bezel {
-  position: relative;
-  isolation: isolate;
-  padding: 0.5rem;
-  border-radius: 1rem;
-  background: var(--bezel-bg);
-  box-shadow:
-    inset 0 0.2rem 0.4rem var(--grille-dot),
-    inset 0 -1px 0 var(--chassis-bevel-hi),
-    0 -1px 0 var(--chassis-bevel-lo),
-    0 1px 0 var(--chassis-bevel-hi);
-}
-
-.lcd-bezel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: repeating-linear-gradient(to bottom, var(--bezel-line) 0 1px, transparent 1px 3px);
-  pointer-events: none;
 }
 
 /*
@@ -621,486 +899,1414 @@ body {
   transition: width var(--pulse-ms, 0ms) linear;
 }
 
+/*
+ * Keypad: Call, Clear and End beside the two scroll keys on one row (the markup order, so the
+ * visual order matches the tab order), then the twelve digit keys.
+ */
 .keypad {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.25rem;
-  border-radius: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.375rem 0.5rem;
+  padding: 0.1875rem;
+  border-radius: 0.75rem;
 }
 
 .keypad--frame-lit {
-  outline: 3px solid var(--key-lit);
+  outline: 2px solid var(--lcd-bg);
   outline-offset: 2px;
+  box-shadow: 0 0 1rem rgba(155, 188, 15, 0.45);
 }
 
 .keypad__functions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
 }
 
 .keypad__scroll {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
 }
 
 .keypad__digits {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
 }
 
 /*
- * Raised keycap, CSS only: a lighter top edge and a darker bottom edge (decorative inset
- * shades) and a thin drop onto the chassis.
- * Key ink on the resting face: #1d1d1b on #d8d6cf is 11.61:1 (L 0.0122 vs 0.6720), above
- * the 4.5:1 WCAG AA minimum for normal text.
+ * Dark-graphite hardware key, CSS only: a lit top edge and a drop onto the casing.
+ * Key ink #d6dce5 on the #2b3038 to #1c1f25 face is 10.9:1 or more; the Call text #4ade80 is
+ * 8.3:1 and the End text #f87171 is 5.1:1, all above the 4.5:1 WCAG AA minimum.
  */
 .key {
-  font: inherit;
-  min-height: 2.5rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.6rem;
-  background: var(--key-bg);
+  min-height: 1.875rem;
+  padding: 0 0.125rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, #2b3038 0%, #1c1f25 100%);
   color: var(--key-ink);
+  font: 600 0.8125rem/1 var(--font-mono);
   cursor: pointer;
   box-shadow:
-    inset 0 2px 0 var(--key-edge-hi),
-    inset 0 -3px 0 var(--key-edge-lo),
-    0 2px 0 var(--chassis-bevel-lo);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(0, 0, 0, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.35);
   transition:
+    background-color var(--press-ms),
+    border-color var(--press-ms),
     box-shadow var(--press-ms),
     transform var(--press-ms);
 }
 
+.keypad__functions .key {
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+.key[data-key="call"] {
+  color: var(--key-call);
+}
+
+.key[data-key="end"] {
+  color: var(--key-end);
+}
+
+.key:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
 .key:disabled {
   cursor: default;
-  color: var(--key-ink);
 }
 
 /*
- * Pressed key, from the replay (key--lit) or a tap (:active): the cap sinks 1px, its face
- * goes inset and a --key-lit glow ring surrounds it.
- * Key ink on the lit face: #1d1d1b on #f2d16b is 11.34:1 (L 0.0122 vs 0.6554), above the
- * 4.5:1 WCAG AA minimum for normal text.
+ * Pressed key, from the replay (key--lit) or a tap (:active): the cap sinks 1px and lights in
+ * the LCD backlight green. Ink #0f380f on #9bbc0f is 6.02:1, above the 4.5:1 WCAG AA minimum.
  */
-.key--lit,
-.key:active {
-  background: var(--key-lit);
+.key.key--lit,
+.key:active:not(:disabled) {
+  border-color: rgba(155, 188, 15, 0.9);
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
   transform: translateY(1px);
   box-shadow:
-    inset 0 2px 4px var(--key-edge-lo),
-    0 0 0 2px var(--key-lit),
-    0 0 0.6rem 0.1rem var(--key-lit);
+    inset 0 1px 3px rgba(15, 56, 15, 0.35),
+    0 0 0 1px rgba(155, 188, 15, 0.35),
+    0 0 0.85rem rgba(155, 188, 15, 0.5);
 }
 
-/*
- * Focus ring on the chassis: #f2d16b on #3b3f3a is 7.21:1 (L 0.6554 vs 0.0479), above the
- * 3:1 minimum for a focus indicator.
- */
+/* Focus ring on the casing: #ff9f1c on #23272e is 7.9:1, above the 3:1 minimum. */
 .key:focus-visible {
-  outline: 3px solid var(--key-lit);
+  outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
 
-/* Replay tab: controls, phone on the left, thought panel and ending on the right */
-.replay__controls {
+/*
+ * Bolted pitch-obsidian deck below the stage: the Replay controls (which double as the
+ * Drop_Zone) and the Dial tab's bank-mode deck. Two screw heads in the top corners.
+ */
+.replay__controls,
+.dial__deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem var(--gutter) 1.25rem;
+  border-top: 1px solid var(--deck-edge);
+  background: var(--deck);
+  color: var(--deck-ink);
+  color-scheme: dark;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 -18px 40px -34px rgba(9, 10, 13, 0.6);
+}
+
+.replay__controls::before,
+.replay__controls::after,
+.dial__deck::before,
+.dial__deck::after {
+  content: "";
+  position: absolute;
+  top: 0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 44%, #05060a 44% 56%, transparent 56%),
+    radial-gradient(circle at 35% 30%, #4b505c 0%, #22252e 50%, #0e1015 100%);
+  box-shadow:
+    0 0 0 1px #000000,
+    0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.replay__controls::before,
+.dial__deck::before {
+  left: 0.7rem;
+}
+
+.replay__controls::after,
+.dial__deck::after {
+  right: 0.7rem;
+}
+
+/*
+ * Drop_Zone while a file is dragged over the deck: a glowing amber dashed rim. The dashed
+ * shape marks the state without relying on colour; amber on the deck is 9.6:1.
+ */
+.replay__controls.is-drop-active {
+  outline: 2px dashed var(--amber);
+  outline-offset: -0.45rem;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 159, 28, 0.25),
+    inset 0 0 3rem rgba(255, 159, 28, 0.16),
+    0 -18px 40px -34px rgba(9, 10, 13, 0.6);
+}
+
+/* Beat-Tuner: one inline row across the top of the deck */
+.tuner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tuner__readout {
+  min-width: 4.5rem;
+  color: var(--amber);
+  font: 600 0.75rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+.tuner__track {
+  position: relative;
+  height: 2rem;
+}
+
+/*
+ * The native range input lies over the rail, invisible, so a click, a drag or the arrow keys
+ * seek. Its thumb is 1.5rem wide, so the thumb centre travels exactly the 0.75rem-inset scale.
+ */
+.tuner__input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tuner__input:disabled {
+  cursor: not-allowed;
+}
+
+.tuner__input::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 2rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tuner__input::-moz-range-thumb {
+  width: 1.5rem;
+  height: 2rem;
+  border: 0;
+}
+
+.tuner__rail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: var(--deck-well);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: box-shadow 160ms ease;
+}
+
+.tuner__input:hover:not(:disabled) + .tuner__rail {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(255, 159, 28, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.tuner__input:focus-visible + .tuner__rail {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.tuner__scale {
+  position: absolute;
+  inset: 0 0.75rem;
+}
+
+.tuner__scale::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.4rem;
+  height: 1px;
+  background: var(--deck-rule);
+}
+
+.tuner__tick {
+  position: absolute;
+  bottom: 0.4rem;
+  width: 1px;
+  height: 0.3rem;
+  margin-left: -1px;
+  background: rgba(246, 243, 236, 0.26);
+}
+
+.tuner__tick--key {
+  height: 0.6rem;
+  background: rgba(246, 243, 236, 0.5);
+}
+
+.tuner__tick--call {
+  width: 2px;
+  height: 1.05rem;
+  background: rgba(255, 159, 28, 0.8);
+}
+
+.tuner__needle {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--amber);
+  box-shadow:
+    0 0 0.35rem var(--amber),
+    0 0 1.1rem rgba(255, 159, 28, 0.6);
+  transition: left var(--glide-ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tuner__needle::before {
+  content: "";
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.3rem;
+  background: var(--amber);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+
+/* Deck controls: one row at desktop widths */
+.deck__row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 0.75rem 1rem;
 }
 
+.deck__cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.deck__engrave {
+  margin: 0;
+  color: var(--deck-muted);
+  font: 600 0.625rem/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.deck__transport {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.deck__upload {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+/* Segmented controls sit in a recessed well */
 .replay__group {
   display: inline-flex;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
+  border-radius: 0.5rem;
+  background: var(--deck-well);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.replay__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: calc(var(--deck-control) - 0.375rem);
+  padding: 0 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.375rem;
+  background: linear-gradient(180deg, var(--deck-key-hi), var(--deck-key));
+  color: var(--deck-ink);
+  font: 600 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 #000000;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+/* Standalone keys match the outer height of a well. */
+.deck__transport > .replay__button {
+  min-height: var(--deck-control);
+}
+
+.replay__button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.replay__button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Pressed caller preset or speed: a lit sodium-amber rim */
+.replay__button[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: rgba(255, 159, 28, 0.12);
+  color: var(--deck-ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 159, 28, 0.35),
+    0 0 0.9rem rgba(255, 159, 28, 0.32);
+}
+
+.replay__button--speed {
+  padding: 0 0.6rem;
+}
+
+.replay__button--speed[aria-pressed="true"] {
+  color: var(--amber);
+}
+
+/* Bank mode keys carry an LED; the pressed one lights a solid crimson or emerald face. */
+.replay__button--broken::before,
+.replay__button--fixed::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: rgba(225, 29, 72, 0.45);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+.replay__button--fixed::before {
+  background: rgba(5, 150, 105, 0.5);
+}
+
+.replay__button--broken[aria-pressed="true"] {
+  border-color: #fb7185;
+  background: var(--crimson);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 1.1rem rgba(225, 29, 72, 0.55);
+}
+
+.replay__button--fixed[aria-pressed="true"] {
+  border-color: #34d399;
+  background: var(--emerald);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 1.1rem rgba(5, 150, 105, 0.55);
+}
+
+.replay__button--broken[aria-pressed="true"]::before,
+.replay__button--fixed[aria-pressed="true"]::before {
+  background: #ffffff;
+  box-shadow: 0 0 0.45rem #ffffff;
+}
+
+/* Play / Pause: the one solid sodium-amber key, with dark ink */
+.replay__button--primary {
+  min-width: 5.5rem;
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 #000000,
+    0 0 1.25rem rgba(255, 159, 28, 0.35);
+}
+
+.replay__button--primary:hover:not(:disabled) {
+  border-color: #ffc06b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 #000000,
+    0 0 1.75rem rgba(255, 159, 28, 0.5);
+}
+
+.replay__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.replay__button:focus-visible,
+.replay__field select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Caller network presets: the spaces inside " · " do the spacing, so no flex gap on top. */
+.preset {
+  gap: 0;
+  padding: 0 0.7rem;
+}
+
+.preset__name {
+  font: 600 0.8125rem/1.1 var(--font-display);
+  letter-spacing: 0;
+}
+
+.preset__sep {
+  color: var(--deck-muted);
+  white-space: pre;
+}
+
+.preset__network {
+  color: var(--deck-muted);
+  font: 500 0.6875rem/1.1 var(--font-mono);
+}
+
+.preset[aria-pressed="true"] .preset__network {
+  color: var(--amber);
 }
 
 .replay__field {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  font-size: 0.875rem;
+  gap: 0.4rem;
 }
 
-.replay__field select,
-.replay__button {
-  font: inherit;
-  padding: 0.35rem 0.8rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
+.replay__field select {
+  min-height: var(--deck-control);
+  padding: 0 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.375rem;
+  background: var(--deck-well);
+  color: var(--deck-ink);
+  font: 600 0.75rem/1 var(--font-mono);
 }
 
-.replay__button {
+/*
+ * Upload_Picker: a dark dashed dropzone label. The native file input inside it stays in the
+ * tab order, visually hidden; the label shows its focus ring. Label text #f6f3ec on the well
+ * is 18.5:1.
+ */
+.upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: var(--deck-control);
+  padding: 0 0.8rem;
+  border: 1px dashed rgba(246, 243, 236, 0.3);
+  border-radius: 0.375rem;
+  background: var(--deck-well);
+  color: var(--deck-ink);
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
-.replay__button[aria-pressed="true"] {
-  background: var(--chassis-bg);
-  color: #ffffff;
+.upload::before {
+  content: "\2191";
+  content: "\2191" / "";
+  color: var(--amber);
+  font: 700 0.875rem/1 var(--font-mono);
 }
 
-.replay__button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+.upload:hover {
+  border-color: var(--amber);
 }
 
-.replay__button:focus-visible,
-.replay__field select:focus-visible {
-  outline: 3px solid var(--link);
+.upload:focus-within {
+  outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
 
-.replay__stage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1.5rem;
+.upload__label {
+  font: 600 0.8125rem/1.2 var(--font-display);
+  white-space: nowrap;
 }
 
-.replay__side {
-  flex: 1 1 18rem;
+.upload__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Upload_Status: always rendered, empty while idle; it floats under the dropzone, so it never moves the deck. */
+.upload__status {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  right: 0;
+  width: max-content;
+  max-width: min(24rem, 90vw);
+  margin: 0;
+  color: var(--deck-muted);
+  font: 400 0.6875rem/1.3 var(--font-mono);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Below the deck: the forensic dossier, back on gallery white. */
+
+.dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem 3rem;
+  padding: 2.75rem var(--gutter) 0;
+  background: var(--gallery);
+}
+
+.dossier > :only-child {
+  grid-column: 1 / -1;
+}
+
+.dossier__thoughts,
+.dossier__scorecard {
   min-width: 0;
 }
 
-.thoughts {
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
+.dossier__scorecard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.thoughts__title {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
+/* Thought feed: transparent hairline lines, the newest in crisp ink, earlier ones muted. */
+.thoughts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .thoughts__list {
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--rule);
   list-style: none;
 }
 
 .thoughts__line {
-  display: flex;
-  gap: 0.6rem;
-  padding: 0.25rem 0;
-  border-bottom: 1px solid var(--key-bg);
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.85rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--slate-soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  transition: color 240ms ease;
+}
+
+.thoughts__line:last-child {
+  color: var(--ink);
 }
 
 .thoughts__keys {
-  flex: none;
-  min-width: 4.5rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font: 600 0.78rem/1.85 var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 .thoughts__empty {
   margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
+  color: var(--slate);
+  font-style: italic;
 }
 
-.card {
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
+/* Exorcism Diff scorecard: a borderless Swiss hairline strip with a 2px crimson or emerald top rule. */
+.banner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
 }
 
-.card p {
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mode-panel {
+  min-width: 0;
+  padding: 0.9rem 1.25rem 1rem 0;
+  border: 0;
+  border-top: 2px solid var(--crimson);
+  background: none;
+  color: var(--ink);
+}
+
+.mode-panel--fixed {
+  border-top-color: var(--emerald);
+}
+
+.mode-panel + .mode-panel {
+  padding-left: 1.25rem;
+  box-shadow: inset 1px 0 0 var(--rule);
+}
+
+.mode-panel__title {
+  margin: 0 0 0.8rem;
+  color: var(--slate);
+  font: 600 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.mode-panel__label {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.mode-panel--broken .mode-panel__label {
+  color: var(--crimson);
+}
+
+.mode-panel--fixed .mode-panel__label {
+  color: var(--emerald-ink);
+}
+
+.mode-panel__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
   margin: 0;
 }
 
-/*
- * Tombstone_Card: a dark granite face with a carved bevel (light top and left edge, dark
- * bottom and right edge, an inset lip and a drop onto the page), all decorative shades.
- * Epitaph: #f2f0ea on #2e302c is 11.70:1 (L 0.8714 vs 0.0288), above the 7:1 target for
- * crisp dramatic contrast. The stone face stands out from the #f2f0ea page at the same 11.70:1.
- */
-.tombstone {
-  padding: 1.4rem 1.25rem 1.1rem;
-  border-width: 3px;
-  border-color: var(--chassis-bevel-hi) var(--chassis-bevel-lo) var(--chassis-bevel-lo)
-    var(--chassis-bevel-hi);
-  border-radius: 4rem 4rem 0.5rem 0.5rem;
-  text-align: center;
-  background: var(--stone-face);
-  color: var(--page-bg);
-  box-shadow:
-    inset 0 3px 0 var(--chassis-bevel-hi),
-    inset 0 -4px 0 var(--chassis-bevel-lo),
-    0 0.6rem 1rem -0.4rem var(--chassis-edge);
+/* Value above caption: the number leads, the caption labels it. */
+.stat-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
-.tombstone__epitaph {
+.stat-tile__caption {
+  color: var(--slate);
+  font: 500 0.6875rem/1.25 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stat-tile__value {
+  margin: 0;
+  font: 700 clamp(1.5rem, 2.4vw, 2rem)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.mode-panel--broken .stat-tile__value {
+  color: var(--crimson);
+}
+
+.mode-panel--fixed .stat-tile__value {
+  color: var(--emerald);
+}
+
+.mode-panel__note {
+  margin: 0.8rem 0 0;
+  color: var(--slate);
+  font: 500 0.75rem/1.3 var(--font-mono);
+}
+
+.banner__source {
+  margin: 0.6rem 0 0;
+  color: var(--slate);
+  font: 500 0.75rem/1.4 var(--font-mono);
+}
+
+.banner__skipped {
+  margin-top: 0.5rem;
+  color: var(--slate);
+  font-size: 0.8125rem;
+}
+
+.banner__skipped ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+/* Forensic verdicts ledger, two columns on wide screens. */
+
+.report {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2.5rem 3rem;
+  padding: 3rem var(--gutter) 1rem;
+  background: var(--gallery);
+}
+
+.report__column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.report__heading {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ink);
+  font: 700 1.375rem/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.report__none {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--slate);
   font-style: italic;
 }
 
-.card--neutral {
-  background: var(--page-bg);
+.card--haunting {
+  border-left: 3px solid var(--crimson);
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(9, 10, 13, 0.03);
 }
 
-/* Report cards */
 .card__heading {
-  margin: 0 0 0.4rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+  font: 600 0.75rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.card__words {
-  margin-bottom: 0.5rem;
-  font-style: italic;
+.card--haunting .card__heading {
+  color: var(--crimson);
 }
 
+.card .card__words {
+  margin-bottom: 0.75rem;
+  font: 500 1.0625rem/1.45 var(--font-display);
+}
+
+/* Receipts read like a till slip: monospace lines between dashed perforations */
 .card__receipts {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.9rem;
   padding: 0;
+  border-top: 1px dashed var(--rule-strong);
   list-style: none;
 }
 
 .card__receipt {
-  padding: 0.15rem 0;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.9rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed var(--rule-strong);
+  color: var(--ink);
+  font: 400 0.78rem/1.45 var(--font-mono);
   overflow-wrap: anywhere;
 }
 
-.card--haunting {
-  border-left-width: 8px;
+/* Copy Bug Receipt: tactile ink key. White on #090a0d is 19.6:1; on the copied emerald-ink face 5.5:1. */
+.card__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: #ffffff;
+  font: 600 0.78rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 #000000,
+    0 6px 14px -8px rgba(9, 10, 13, 0.7);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
 }
 
-.card__copy {
-  padding: 0.35rem 0.8rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.4rem;
-  background: var(--page-bg);
-  color: var(--page-ink);
-  font: inherit;
-  cursor: pointer;
+.card__copy:hover {
+  background: #1f232d;
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 #000000,
+    0 10px 18px -10px rgba(9, 10, 13, 0.75);
+}
+
+.card__copy:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #000000;
+}
+
+.card__copy[data-state="copied"] {
+  border-color: var(--emerald-ink);
+  background: var(--emerald-ink);
+}
+
+/* A drawn tick beside "Copied" */
+.card__copy[data-state="copied"]::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.1rem) rotate(-45deg);
 }
 
 .card__copy:focus-visible,
 .card__manual:focus-visible {
-  outline: 3px solid var(--link);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 .card__manual {
   display: block;
   width: 100%;
-  margin-top: 0.6rem;
-  padding: 0.4rem;
-  border: 2px solid var(--chassis-edge);
-  background: var(--page-bg);
-  color: var(--page-ink);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.85rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: #f7f8fa;
+  color: var(--ink);
+  font: 400 0.78rem/1.45 var(--font-mono);
 }
 
-/*
- * Greyed whisper. #5a5a5a on #ebe9e3 is 5.7:1, above the 4.5:1 WCAG AA minimum
- * for normal text, so the card reads as set aside and stays legible.
- */
+/* Greyed whisper: muted slate behind a dashed hairline. #525866 on #fcfcfd is 6.9:1. */
 .card--whisper {
-  border-style: dashed;
-  border-color: #8a8a8a;
-  background: #ebe9e3;
-  color: #5a5a5a;
+  border: 1px dashed var(--rule-strong);
+  background: transparent;
+  color: var(--slate);
 }
 
 .card--whisper .card__heading {
-  font-weight: 600;
+  color: var(--slate);
 }
 
-/*
- * Exorcised_Card: a pale emerald face with a thick emerald accent bar on the left.
- * Stamp line: #1d1d1b on #e6f2e9 is 14.67:1 (L 0.0122 vs 0.8621), above the 7:1 target for
- * crisp dramatic contrast.
- * Rest line: #0a4d2a on #e6f2e9 is 8.65:1 (L 0.0554 vs 0.8621), above the 4.5:1 WCAG AA
- * minimum for normal text.
- * Accent bar: #0b6b3a on the #e6f2e9 face is 5.74:1 (L 0.1089 vs 0.8621) and 5.80:1 on the
- * #f2f0ea page, above the 3:1 minimum for a boundary.
- */
-.card--rest {
-  border-left-width: 8px;
-  border-left-color: var(--accent-fixed);
-  background: var(--rest-bg);
+.card .card__claimed,
+.card .card__reason {
+  margin-top: 0.3rem;
+  font: 500 0.75rem/1.45 var(--font-mono);
 }
 
-.card__stamp {
-  color: var(--page-ink);
-  font-size: 1.1rem;
+/* PBT vs. Ghost Callers matrix: a collapsible Swiss hairline table on white. */
+
+.matrix {
+  margin: 2rem var(--gutter) 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.matrix > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  font: 700 1.375rem/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.matrix > summary::-webkit-details-marker {
+  display: none;
+}
+
+.matrix > summary::after {
+  content: "+";
+  content: "+" / "";
+  color: var(--slate);
+  font: 400 1.5rem/1 var(--font-mono);
+  transition: transform 200ms ease;
+}
+
+.matrix[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.matrix > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.matrix__table {
+  width: 100%;
+  margin: 0 0 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.matrix__table th,
+.matrix__table td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.matrix__table thead th {
+  border-bottom-color: var(--ink);
+  color: var(--slate);
+  font: 600 0.6875rem/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.matrix__table tbody th {
+  font: 600 0.8125rem/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+
+.matrix__cell {
+  font: 500 0.8125rem/1.4 var(--font-mono);
+}
+
+.matrix__cell--caught {
+  color: var(--emerald-ink);
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
-.card__rest {
-  color: var(--rest-ink);
+.matrix__cell--not_caught {
+  color: var(--crimson);
+  font-weight: 700;
 }
 
-.report {
-  margin-top: 1rem;
-}
-.report__heading {
-  margin: 1rem 0 0.25rem;
-  font-size: 1.15rem;
-}
-.report__none {
-  margin: 0;
+.matrix__cell--unknown {
+  color: var(--slate);
   font-style: italic;
 }
 
-/* Dial tab: phone on the left, how-to, mode toggle, ledger and last reply on the right */
-.dial__stage {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  align-items: flex-start;
+.matrix__footer {
+  margin: 0.35rem 0 0;
+  color: var(--slate);
+  font: 500 0.75rem/1.4 var(--font-mono);
 }
 
-.dial__side {
-  flex: 1 1 18rem;
+.matrix__footer:last-child {
+  margin-bottom: 1.1rem;
+}
+
+/* Dial tab: the same gallery stage, borderless editorial panels, and an obsidian mode deck. */
+
+.dial__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 2.5rem;
+}
+
+.dial__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   min-width: 0;
 }
 
 .dial__panel {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
 }
 
 .dial__title {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .dial__steps {
-  margin: 0 0 0.5rem;
-  padding-left: 1.25rem;
+  margin: 0 0 0.75rem;
+  padding-left: 2.25rem;
+  list-style: decimal-leading-zero;
+  line-height: 1.5;
+}
+
+.dial__steps li {
+  padding: 0.15rem 0;
+}
+
+.dial__steps li::marker {
+  color: var(--slate);
+  font: 600 0.75rem/1 var(--font-mono);
 }
 
 .dial__line,
 .dial__note,
 .dial__hint {
-  margin: 0.2rem 0;
+  margin: 0.25rem 0;
+}
+
+.dial__line {
+  font: 500 0.875rem/1.45 var(--font-mono);
 }
 
 .dial__note {
-  font-size: 0.875rem;
+  color: var(--slate);
+  font-size: 0.8125rem;
 }
 
 .dial__hint {
+  color: var(--crimson);
   font-weight: 600;
 }
 
 .dial__debits {
-  margin: 0.25rem 0;
+  margin: 0.35rem 0;
   padding-left: 1.25rem;
 }
 
 .dial__debit {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.9rem;
+  font: 400 0.78rem/1.45 var(--font-mono);
   overflow-wrap: anywhere;
 }
 
 .dial__notice {
   min-height: 1.45em;
-  margin: 0.2rem 0 0;
+  margin: 0.35rem 0 0;
   font-weight: 600;
 }
 
-/* Upload: Load Your Own run.json */
-
-/*
- * Upload_Picker: a button-like label in the controls row, in the look of .replay__button.
- * The native file input stays visible and keyboard-focusable inside it.
- * Label and file-name text: #1d1d1b on #d8d6cf is 11.61:1 (L 0.0122 vs 0.6720), above
- * the 4.5:1 WCAG AA minimum for normal text.
- */
-.upload {
-  display: inline-flex;
+.dial__panel--deck {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  max-width: 100%;
-  padding: 0.3rem 0.4rem 0.3rem 0.8rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.5rem;
-  background: var(--key-bg);
-  color: var(--key-ink);
-  cursor: pointer;
+  gap: 0.75rem 1.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--deck-ink);
 }
 
-/* Empty state: a little room below the "No runs loaded." notice */
-.replay > .upload {
-  margin-top: 0.35rem;
+.dial__panel--deck .dial__note {
+  margin: 0;
+  color: var(--deck-muted);
+  font: 500 0.75rem/1.4 var(--font-mono);
 }
 
-.upload__label {
-  font-weight: 600;
-  white-space: nowrap;
+/* Footer */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.25rem;
+  margin-top: 3rem;
+  padding: 1.25rem var(--gutter) 2rem;
+  border-top: 1px solid var(--rule);
+  color: var(--slate);
+  font: 500 0.75rem/1.5 var(--font-mono);
 }
 
-.upload__input {
-  max-width: 100%;
-  font: inherit;
-  font-size: 0.875rem;
-  color: inherit;
-  cursor: pointer;
+.footer a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.2em;
+}
+
+.footer a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Keyframes outside the LCD */
+
+@keyframes tombstone-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tombstone--rise {
+  animation: tombstone-rise var(--rise-ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes toast-life {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  84% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.3rem);
+  }
+}
+
+@keyframes evp-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes evp-breathe {
+  0% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.86);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 64rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage__studio {
+    justify-self: center;
+    width: min(100%, 21rem);
+  }
+
+  .replay .stage__studio {
+    min-height: 0;
+  }
+
+  .contours {
+    top: auto;
+    bottom: -14rem;
+    right: -20rem;
+    transform: none;
+  }
+
+  .deck__upload {
+    margin-left: 0;
+  }
+
+  .upload__status {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin-top: 0.35rem;
+    text-align: left;
+  }
+}
+
+@media (max-width: 52rem) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 3.25rem 2.75rem;
+  }
+
+  .topbar__brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .topbar__sound {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    gap: 1.5rem;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .telemetry,
+  .dossier,
+  .report,
+  .dial__panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tuner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tuner__label {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .scorecard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mode-panel + .mode-panel {
+    padding-left: 0;
+    box-shadow: none;
+  }
+
+  .matrix__table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .replay__controls::before,
+  .replay__controls::after,
+  .dial__deck::before,
+  .dial__deck::after {
+    display: none;
+  }
+}
+
+/* Touch screens get roomier keys and deck controls. */
+@media (pointer: coarse) {
+  .key {
+    min-height: 2.75rem;
+  }
+
+  .tuner__track {
+    height: 2.75rem;
+  }
 }
 
 /*
- * The browse button inside the input: #1d1d1b on #f2f0ea is 14.82:1 (L 0.0122 vs 0.8714).
- * Its #262925 border on the #d8d6cf label face is 10.12:1 (L 0.0213 vs 0.6720), above 3:1.
+ * Reduced motion: show every end state without animation or transition. This block is last,
+ * so its plain selectors win over the earlier rules of the same specificity.
  */
-.upload__input::file-selector-button {
-  margin-right: 0.5rem;
-  padding: 0 0.6rem;
-  border: 2px solid var(--chassis-edge);
-  border-radius: 0.4rem;
-  background: var(--page-bg);
-  color: var(--page-ink);
-  font: inherit;
-  cursor: pointer;
-}
+@media (prefers-reduced-motion: reduce) {
+  .lcd--dead .lcd__ink {
+    animation: none;
+    clip-path: inset(0 0 100% 0);
+  }
 
-/*
- * Focus ring: #0b4f9c on the #d8d6cf label face is 5.53:1 (L 0.0806 vs 0.6720), above the
- * 3:1 minimum for a focus indicator. The 1px offset keeps the ring inside the label padding.
- */
-.upload__input:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 1px;
-}
+  .pulse--beating .pulse__glyph {
+    animation: none;
+    transform: none;
+  }
 
-/*
- * Upload_Status sits on the page, not on a control: #1d1d1b on --page-bg #f2f0ea is
- * 14.82:1 (L 0.0122 vs 0.8714), above the 4.5:1 minimum for normal text. It is always
- * rendered, empty while idle, so the live region exists before the first message.
- */
-.upload__status {
-  align-self: center;
-  margin: 0.35rem 0;
-  color: var(--page-ink);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
+  .lcd__drain {
+    transition: none;
+  }
 
-/*
- * Drop_Zone while a file is dragged over the controls row. The dashed shape marks the
- * state without relying on colour. The outline sits in the offset gap on --page-bg:
- * #0b4f9c on #f2f0ea is 7.05:1 (L 0.0806 vs 0.8714), above the 3:1 minimum for a boundary.
- */
-.replay__controls.is-drop-active {
-  border-radius: 0.5rem;
-  outline: 3px dashed var(--link);
-  outline-offset: 0.35rem;
+  /* Kept from the original sheet: the track parent outranks the base .lcd__drain rule. */
+  .pulse__track .lcd__drain {
+    transition: none;
+  }
+
+  .key,
+  .key.key--lit,
+  .key:active:not(:disabled) {
+    transition: none;
+  }
+
+  .tombstone--rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .toast {
+    animation: none;
+  }
+
+  .tuner__needle,
+  .tuner__rail {
+    transition: none;
+  }
+
+  .evp__bar,
+  .evp__bar--live {
+    animation: none;
+  }
+
+  .thoughts__line,
+  .tabs__tab,
+  .mute-toggle,
+  .replay__button,
+  .upload,
+  .card__copy,
+  .matrix > summary::after {
+    transition: none;
+  }
+
+  .replay__button:active:not(:disabled),
+  .card__copy:hover,
+  .card__copy:active {
+    transform: none;
+  }
 }
