@@ -117,6 +117,7 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - Quick spec `ci-haunting` (clarify, requirements, design, tasks), capped at 3 top-level tasks and 20 sub-tasks, 9 of them optional (the shared generators and 8 properties). Tasks 1 and 2 ran in parallel, the rest in dependency waves with `spec-task-execution` sub-agents.
 - `.github/workflows/haunt.yml` with no secrets. `verify` runs install, typecheck, build, test and `eval:score`. `live-haunt` installs Ollama, pulls `gemma3:1b`, starts Haunted Bank on `127.0.0.1:3919`, expects exit 3 on broken and exit 0 on fixed, retries only on exit 1 (up to 3 attempts) and resets the ledger before every attempt.
 - `scripts/haunt-summary.mjs` renders the CLI's `--out` JSON into `$GITHUB_STEP_SUMMARY`: a header plus one PIN-masked bug receipt per proven haunting. It never fails the job.
+- Quick spec `web-polish` (3 top-level tasks, 21 sub-tasks, 4 optional): a `Load Your Own run.json` picker and drop zone in the replay player, a bevelled phone chassis with a speaker grille, and a side-by-side Exorcism Diff scorecard. The faint scanlines went on the bezel only, because `demo-design.md` allows just the two LCD colours inside the screen, and a stylesheet test now fails if any `.lcd` rule adds a third. Web tests went from 216 to 264 passed (1 skipped), and repo-wide `pnpm test` shows 71 files, 1501 passed, 2 skipped. The reduced-motion audit also found an older bug: the replay drain bar kept sliding under `prefers-reduced-motion`, because a later rule overrode the entry.
 
 ### What Worked
 
@@ -128,6 +129,7 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 - Property 3 (the PIN never appears) cannot hold for every 4-digit PIN. `formatBugReceiptMarkdown` masks only standalone digit runs and prints the synthetic phone number unmasked, so `2348` or `0000` can appear inside `+2348000000001`. The generator now limits PINs to a first digit of 1, 5, 6, 7 or 9, and the test records why. The assertion was not weakened.
 - Actions' default `run` shell is `bash -e` without `pipefail`, so every multi-line step starts with `set -euo pipefail`. The design sketch reset the ledger once before the retry loop, which would leave retried attempts with a dirty ledger. The reset now sits inside the loop.
 - Mama Ngozi's lens has no `double_charge`, so `--ledger-url` only makes the CLI read the ledger before and after her visit.
+- The first live `live-haunt` run on GitHub: `gemma3:1b` on CPU ended in `decision_failed` 5 of 6 times. The same job also produced a real Rule 2 demotion, a whisper citing `E1`, which that run never measured (Day 2's 12 eval runs had none). I switched the runner to `qwen2.5:3b` and Mama Ngozi seed 4, whose committed broken run reaches `goal_reached` with 6 hauntings where seed 2 ends `dropped`. Not verified: `qwen2.5:3b` has not run on GitHub yet, and it is unknown whether 3 CPU attempts per mode fit the 45-minute job limit.
 
 ### Spec vs Prompting Notes
 
