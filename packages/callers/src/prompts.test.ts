@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildReportMessages } from "./prompts.js";
+import type { EvidenceItemLike } from "./report.js";
 import { testPersona } from "./testing/fixtures.js";
 import type { VisitTrace } from "./visit.js";
 
@@ -18,38 +19,110 @@ const trace: VisitTrace = {
   decisionFailures: [],
 };
 
-const KIND_VS_ID_RULE =
-  '- Put the snake_case measurement kind (e.g. over_length, unclear_confirmation, pin_exposed) in "kind", and the id (e.g. "E1") in "cites"\u2014never put an id in "kind".';
+const COPY_KIND_RULE =
+  '- Copy the exact snake_case kind (the word right after the id) from the measurement line whose id you cite into "kind". Put only the id in "cites". Never put an id in "kind".';
+const NO_EVIDENCE_RULE =
+  "- No measurements were recorded, so there are no ids to cite. Never invent a measurement id.";
+const EMPTY_FORMAT = '{"summary": "<one sentence>", "complaints": []}';
 
-function reportSystemLines(): string[] {
-  const messages = buildReportMessages({
-    persona: testPersona,
-    trace,
-    evidence: [{ id: "E1", kind: "over_length", summary: "balance screen 241 chars, limit 182" }],
-    maxTraceSteps: 10,
-  });
+// The first item deliberately differs from the old hard-coded "E1" / over_length example.
+const evidence: readonly EvidenceItemLike[] = [
+  { id: "E7", kind: "goal_not_completed", summary: "the goal was not reached in 12 steps" },
+  { id: "E8", kind: "over_length", summary: "balance screen 241 chars, limit 182" },
+];
+
+function reportSystemLines(items: readonly EvidenceItemLike[]): string[] {
+  const messages = buildReportMessages({ persona: testPersona, trace, evidence: items, maxTraceSteps: 10 });
   return (messages[0]?.content ?? "").split("\n");
 }
 
-describe("buildReportMessages", () => {
-  it("tells the model to put the kind in kind and the id in cites", () => {
-    expect(reportSystemLines()).toContain(KIND_VS_ID_RULE);
+function formatExample(lines: readonly string[]): string {
+  const example = lines.find((line) => line.startsWith('{"summary"'));
+  expect(example).toBeDefined();
+  return example ?? "";
+}
+
+interface ParsedFormat {
+  summary: string;
+  complaints: { kind: string; text: string; cites: string[] }[];
+}
+
+describe("buildReportMessages with evidence", () => {
+  it("builds the format example from the first evidence item", () => {
+    const example = formatExample(reportSystemLines(evidence));
+    expect(example).toBe(
+      '{"summary": "<one sentence>", "complaints": [{"kind": "goal_not_completed", "text": "<one sentence>", "cites": ["E7"]}]}',
+    );
+    const parsed = JSON.parse(example) as ParsedFormat;
+    expect(parsed.complaints).toHaveLength(1);
+    expect(parsed.complaints[0]?.kind).toBe("goal_not_completed");
+    expect(parsed.complaints[0]?.cites).toEqual(["E7"]);
   });
 
-  it("shows a concrete JSON example: a snake_case kind, and an id only in cites", () => {
-    const example = reportSystemLines().find((line) => line.startsWith('{"summary"'));
-    expect(example).toBeDefined();
-    const parsed = JSON.parse(example ?? "") as {
-      complaints: { kind: string; cites: string[] }[];
-    };
-    const complaint = parsed.complaints[0];
-    expect(complaint?.kind).toBe("over_length");
-    expect(complaint?.cites).toEqual(["E1"]);
-    expect(example).not.toContain("<kind>");
+  it("does not put a later item's kind or the old hard-coded E1 in the example", () => {
+    const example = formatExample(reportSystemLines(evidence));
+    expect(example).not.toContain("over_length");
+    expect(example).not.toContain("E1");
+    expect(example).not.toContain("E8");
   });
 
-  it("keeps the user turn that the stub clients key on", () => {
-    const messages = buildReportMessages({ persona: testPersona, trace, evidence: [], maxTraceSteps: 10 });
+  it("follows the first item when there is only one", () => {
+    const only: readonly EvidenceItemLike[] = [{ id: "E3", kind: "no_way_back", summary: "no back option" }];
+    const parsed = JSON.parse(formatExample(reportSystemLines(only))) as ParsedFormat;
+    expect(parsed.complaints[0]?.kind).toBe("no_way_back");
+    expect(parsed.complaints[0]?.cites).toEqual(["E3"]);
+  });
+
+  it("tells the model to copy the exact kind from the cited line and never put an id in kind", () => {
+    const lines = reportSystemLines(evidence);
+    expect(lines).toContain(COPY_KIND_RULE);
+    expect(lines).toContain("- Only cite ids from the list above.");
+    expect(lines).not.toContain(NO_EVIDENCE_RULE);
+  });
+
+  it("no longer lists example kinds that a small model can copy", () => {
+    const text = reportSystemLines(evidence).join("\n");
+    expect(text).not.toContain("e.g. over_length");
+    expect(text).not.toContain("pin_exposed");
+  });
+
+  it("lists every measurement line as id, kind and summary", () => {
+    const lines = reportSystemLines(evidence);
+    expect(lines).toContain("E7 goal_not_completed: the goal was not reached in 12 steps");
+    expect(lines).toContain("E8 over_length: balance screen 241 chars, limit 182");
+    expect(lines).not.toContain("(none)");
+  });
+});
+
+describe("buildReportMessages without evidence", () => {
+  it("shows an empty complaints list in the format example", () => {
+    const example = formatExample(reportSystemLines([]));
+    expect(example).toBe(EMPTY_FORMAT);
+    const parsed = JSON.parse(example) as ParsedFormat;
+    expect(parsed.complaints).toEqual([]);
+  });
+
+  it("reminds the model not to invent measurement ids", () => {
+    const lines = reportSystemLines([]);
+    expect(lines).toContain(NO_EVIDENCE_RULE);
+    expect(lines).not.toContain(COPY_KIND_RULE);
+    expect(lines).not.toContain("- Only cite ids from the list above.");
+  });
+
+  it("has no example id or kind anywhere in the prompt", () => {
+    const text = reportSystemLines([]).join("\n");
+    expect(text).not.toContain("E1");
+    expect(text).not.toContain("over_length");
+    expect(text).toContain("(none)");
+  });
+});
+
+describe("buildReportMessages user turn", () => {
+  it.each([
+    ["with evidence", evidence],
+    ["without evidence", []],
+  ] as const)("keeps the user turn that the stub clients key on, %s", (_label, items) => {
+    const messages = buildReportMessages({ persona: testPersona, trace, evidence: items, maxTraceSteps: 10 });
     expect(messages.at(-1)).toEqual({ role: "user", content: "Write your report now." });
   });
 });

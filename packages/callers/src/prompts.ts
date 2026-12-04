@@ -100,6 +100,25 @@ export function buildReportMessages(input: {
   const steps = maxTraceSteps > 0 ? trace.steps.slice(-maxTraceSteps) : [];
   const evidenceLines =
     evidence.length > 0 ? evidence.map((item) => `${item.id} ${item.kind}: ${item.summary}`) : ["(none)"];
+  // The example comes from the run's own first measurement, so a small model that copies it verbatim
+  // copies a kind and id that really exist. A fixed example kind gets copied onto unrelated ids.
+  const first = evidence[0];
+  const rules =
+    first !== undefined
+      ? [
+          "- Each complaint names the measurement kind it is about and cites the ids that show it.",
+          '- Copy the exact snake_case kind (the word right after the id) from the measurement line whose id you cite into "kind". Put only the id in "cites". Never put an id in "kind".',
+          '- If something bothered you but no measurement shows it, still say it, with "cites": [].',
+          "- Only cite ids from the list above.",
+        ]
+      : [
+          "- No measurements were recorded, so there are no ids to cite. Never invent a measurement id.",
+          '- If something bothered you anyway, you may still say it, with "cites": [].',
+        ];
+  const format =
+    first !== undefined
+      ? `{"summary": "<one sentence>", "complaints": [{"kind": ${JSON.stringify(first.kind)}, "text": "<one sentence>", "cites": [${JSON.stringify(first.id)}]}]}`
+      : '{"summary": "<one sentence>", "complaints": []}';
   const system = [
     `You are ${persona.name}, ${persona.role}. You just tried to: ${trace.goal.instruction}. Outcome: ${trace.outcome}.`,
     "Here is what happened, step by step:",
@@ -107,12 +126,9 @@ export function buildReportMessages(input: {
     "Measurements the phone recorded (cite them by id):",
     ...evidenceLines,
     `Write your complaints about this service in your own voice (${persona.voice.register}).`,
-    "- Each complaint names the measurement kind it is about and cites the ids that show it.",
-    '- Put the snake_case measurement kind (e.g. over_length, unclear_confirmation, pin_exposed) in "kind", and the id (e.g. "E1") in "cites"\u2014never put an id in "kind".',
-    '- If something bothered you but no measurement shows it, still say it, with "cites": [].',
-    "- Only cite ids from the list above.",
+    ...rules,
     "Answer with one JSON object and nothing else:",
-    '{"summary": "<one sentence>", "complaints": [{"kind": "over_length", "text": "<one sentence>", "cites": ["E1"]}]}',
+    format,
   ].join("\n");
   return [
     { role: "system", content: system },
