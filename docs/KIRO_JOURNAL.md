@@ -110,6 +110,33 @@ A dated log of how each Kiro feature was used while building Ghost Callers: what
 
 ---
 
+## Day 3: 2026-12-04
+
+### Feature Used
+
+- Quick spec `ci-haunting` (clarify, requirements, design, tasks), capped at 3 top-level tasks and 20 sub-tasks, 9 of them optional (the shared generators and 8 properties). Tasks 1 and 2 ran in parallel, the rest in dependency waves with `spec-task-execution` sub-agents.
+- `.github/workflows/haunt.yml` with no secrets. `verify` runs install, typecheck, build, test and `eval:score`. `live-haunt` installs Ollama, pulls `gemma3:1b`, starts Haunted Bank on `127.0.0.1:3919`, expects exit 3 on broken and exit 0 on fixed, retries only on exit 1 (up to 3 attempts) and resets the ledger before every attempt.
+- `scripts/haunt-summary.mjs` renders the CLI's `--out` JSON into `$GITHUB_STEP_SUMMARY`: a header plus one PIN-masked bug receipt per proven haunting. It never fails the job.
+
+### What Worked
+
+- 24 new tests (16 example tests, 8 fast-check properties). Repo-wide `pnpm test`: 68 files, 1453 passed, 2 skipped. `typecheck`, `build` and `eval:score` (12/12 reproduced) pass.
+- The retry and exit-code logic ran locally under Git Bash and WSL with stubbed `node` and `curl`, for exit sequences `3`, `1,1,3`, `1,1,1`, `0`, `2` and `5`, and for failed resets.
+
+### What Surprised Me
+
+- Property 3 (the PIN never appears) cannot hold for every 4-digit PIN. `formatBugReceiptMarkdown` masks only standalone digit runs and prints the synthetic phone number unmasked, so `2348` or `0000` can appear inside `+2348000000001`. The generator now limits PINs to a first digit of 1, 5, 6, 7 or 9, and the test records why. The assertion was not weakened.
+- Actions' default `run` shell is `bash -e` without `pipefail`, so every multi-line step starts with `set -euo pipefail`. The design sketch reset the ledger once before the retry loop, which would leave retried attempts with a dirty ledger. The reset now sits inside the loop.
+- Mama Ngozi's lens has no `double_charge`, so `--ledger-url` only makes the CLI read the ledger before and after her visit.
+
+### Spec vs Prompting Notes
+
+- The clarify phase settled three decisions before any YAML existed: retry only inconclusive runs (exit 1), keep the model name in one workflow-level variable, and add a tested renderer script instead of inline shell.
+- Requirement 3.7 (`verify` sets no `GHOST_LLM_*` variable) conflicts with 4.4 (`GHOST_LLM_MODEL` at workflow level). I kept 4.4 and read 3.7 as "no job-level or step-level `GHOST_LLM_*`". The requirements text is not reworded.
+- Not verified: `live-haunt` has not run on GitHub (it needs Ollama and a model pull on a runner), and `actionlint` was not run. Whether `gemma3:1b` finishes a visit inside the 180 s LLM timeout is unknown.
+
+---
+
 <!--
 Template for later days (copy above the line):
 
